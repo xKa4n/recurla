@@ -217,6 +217,7 @@ Copy `.env.example` to `apps/web/.env.local`.
 | `DUNNING_RETRY_1_SECS` / `_2_SECS` / `DUNNING_PAST_DUE_RETRY_SECS` | no | Defaults 86400 / 259200 / 259200 |
 | `ALLOW_PRIVATE_WEBHOOKS` | dev | `1` allows localhost webhook URLs in production mode |
 | `DEMO_PLAN_ID` / `NEXT_PUBLIC_DEMO_PLAN_ID` | no | Plan linked from "View demo checkout" on the landing page (read server-side at request time; written by the seed) |
+| `NEXT_PUBLIC_GITHUB_URL` | no | GitHub link in the landing/docs (default `https://github.com/xKa4n/recurla`) |
 
 ---
 
