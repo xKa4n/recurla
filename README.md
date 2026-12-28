@@ -171,7 +171,7 @@ SOLANA_RPC_URL=https://api.devnet.solana.com \
 npx vitest run tests/chain tests/integration/checkout.test.ts --testTimeout=300000
 ```
 
-> **Status of the devnet run in this build environment:** the public devnet faucet now returns `410 Gone` and the web faucet needs a GitHub login + captcha, so no devnet SOL could be obtained headlessly. All chain tests were therefore executed against a **local validator running the real program binaries cloned from devnet** (`De1eg…avR44`, SPL Token, Token-2022, ATA) — same program, same instruction encoding, same runtime, free SOL. The devnet steps above are the only manual step left; nothing in the code differs between local and devnet (only env vars).
+> **Status of the devnet run in this build environment:** no devnet SOL could be obtained from this machine. The public RPC faucet returns `410 Gone`; `faucet.solana.com` now requires a GitHub sign-in for every airdrop (the browser profile used here is not signed in to GitHub); the official proof-of-work faucet network (`devnet-pow`) is drained (all faucets hold ~0 SOL). All chain tests were therefore executed against a **local validator running the real program binaries cloned from devnet** (`De1eg…avR44`, SPL Token, Token-2022, ATA) — same program, same instruction encoding, same runtime, free SOL. **To finish the devnet run:** sign in to GitHub at <https://faucet.solana.com>, request 5 SOL for the relayer address, and re-run the steps above; nothing in the code differs between local and devnet (only env vars).
 
 ---
 
