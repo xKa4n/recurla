@@ -115,7 +115,7 @@ async function main() {
   const merchantCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const m = await newPage(merchantCtx, keys.merchant.address, keys.merchant.secretKey);
   await m.goto(BASE, { waitUntil: "networkidle" });
-  await m.locator("h1", { hasText: "Crypto subscriptions on Solana" }).waitFor();
+  await m.locator("h1", { hasText: "Recurring payments on Solana, in one link." }).waitFor();
   const demoHref = await m.locator("a", { hasText: "View demo checkout" }).getAttribute("href");
   if (demoHref !== `/pay/${demoPlanId}`) throw new Error(`demo checkout link mismatch: ${demoHref}`);
   await shot(m, "01-landing");

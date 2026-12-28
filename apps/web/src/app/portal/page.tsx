@@ -145,7 +145,7 @@ export default function PortalPage() {
 
   return (
     <div className="relative min-h-screen">
-      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-accent/15 blur-[130px]" />
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[380px]" />
       <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5">
         <Logo />
         <div className="flex items-center gap-2">

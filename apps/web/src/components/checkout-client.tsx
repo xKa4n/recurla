@@ -255,34 +255,34 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
       ) : (
         <div className="animate-fade-up">
           <div className="flex items-start gap-3">
-            <div className="gradient-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-[18px] font-bold text-[#07110c]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-subtle2 bg-elevated text-[18px] font-semibold text-ink">
               {plan.merchantName.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] text-faint">Subscribe to</div>
-              <h1 className="truncate text-[19px] font-semibold text-ink">{plan.name}</h1>
-              <div className="text-[13px] text-muted">by {plan.merchantName}</div>
+              <div className="eyebrow">Subscribe to</div>
+              <h1 className="mt-1 truncate text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">{plan.name}</h1>
+              <div className="mt-0.5 text-[13px] text-muted">by {plan.merchantName}</div>
             </div>
           </div>
 
           {plan.description ? <p className="mt-4 text-[14px] leading-relaxed text-muted">{plan.description}</p> : null}
 
-          <div className="mt-5 rounded-[14px] border border-subtle bg-[#0e1117] p-5">
-            <div className="text-[12px] font-semibold tracking-wide text-faint uppercase">You pay</div>
-            <div className="mt-1 flex flex-wrap items-end gap-2">
-              <span className="tabular mono text-[36px] leading-none font-bold text-ink">{amountDisplay}</span>
-              <span className="pb-1 text-[15px] font-semibold text-muted">{plan.token}</span>
-              <span className="pb-1 text-[13px] text-faint">every {period}</span>
+          <div className="mt-5 rounded-[12px] border border-subtle bg-[#0d1017] p-5">
+            <div className="eyebrow">You pay</div>
+            <div className="mt-2 flex flex-wrap items-baseline gap-2">
+              <span className="tabular mono text-[36px] leading-none font-semibold tracking-[-0.03em] text-ink">{amountDisplay}</span>
+              <span className="text-[15px] font-medium text-muted">{plan.token}</span>
+              <span className="text-[13px] text-faint">every {period}</span>
             </div>
             {plan.trialSecs > 0 ? (
               <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 text-[12.5px] font-medium text-[#c4a1ff]">
                 <Sparkles size={13} /> {Math.round(plan.trialSecs / 86400)}-day free trial · first charge after the trial
               </div>
             ) : null}
-            <div className="mt-4 grid gap-2 border-t border-subtle pt-4 text-[12.5px] text-muted">
-              <div className="flex items-center gap-2"><ShieldCheck size={14} className="text-success" /> Non-custodial — funds go straight to the merchant&apos;s wallet</div>
-              <div className="flex items-center gap-2"><CalendarClock size={14} className="text-accent2" /> Renews every {intervalDef?.label.toLowerCase() ?? period} until you cancel</div>
-              <div className="flex items-center gap-2"><Lock size={14} className="text-muted" /> One signature. No seed phrase, no private key.</div>
+            <div className="mt-4 space-y-2 border-t border-subtle pt-4 text-[13px] text-muted">
+              <div className="flex items-center gap-2.5"><ShieldCheck size={14} className="shrink-0 text-faint" /> Non-custodial — funds go straight to the merchant&apos;s wallet</div>
+              <div className="flex items-center gap-2.5"><CalendarClock size={14} className="shrink-0 text-faint" /> Renews every {intervalDef?.label.toLowerCase() ?? period} until you cancel</div>
+              <div className="flex items-center gap-2.5"><Lock size={14} className="shrink-0 text-faint" /> One signature. No seed phrase, no private key.</div>
             </div>
           </div>
 
@@ -296,7 +296,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
 
           {!connected ? (
             <div className="mt-6">
-              <ConnectWalletButton className="w-full !py-3.5 !text-[15px]" />
+              <ConnectWalletButton className="btn-primary w-full !py-3.5 !text-[15px]" />
               <p className="mt-3 text-center text-[12.5px] text-faint">Phantom, Solflare, Backpack, MetaMask (Solana) and other Solana wallets.</p>
             </div>
           ) : phase === "idle" && !busy ? (
@@ -311,9 +311,9 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
           ) : null}
 
           {phase === "consent" ? (
-            <div className="animate-fade-up mt-6 rounded-[14px] border border-accent/35 bg-accent/[0.07] p-5">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#c4a1ff]"><Info size={15} /> Permission request</div>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-ink">
+            <div className="animate-fade-up mt-6 rounded-[12px] border border-subtle2 bg-elevated/60 p-5">
+              <div className="eyebrow flex items-center gap-2"><Info size={13} /> Permission request</div>
+              <p className="mt-3 text-[14px] leading-relaxed text-ink">
                 {plan.trialSecs > 0 ? (
                   <>After your {Math.round(plan.trialSecs / 86400)}-day trial, you allow Recurla to pull up to <strong>{amountDisplay} {plan.token}</strong> from your wallet every {period} for <strong>{plan.merchantName}</strong>.</>
                 ) : (
@@ -321,7 +321,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
                 )}{" "}
                 You can cancel anytime from the subscriber portal.
               </p>
-              <ul className="mt-3 space-y-1.5 text-[12.5px] text-muted">
+              <ul className="mt-3 space-y-1.5 text-[12.5px] leading-relaxed text-muted">
                 <li>• 99.01% goes directly to {plan.merchantName}, 0.99% is the Recurla fee — enforced on-chain.</li>
                 <li>• The approval is limited to this amount per period; Recurla cannot pull more or send it elsewhere.</li>
                 <li>• Your wallet will ask you to sign one transaction.</li>
@@ -336,7 +336,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
           ) : null}
 
           {busy ? (
-            <div className="mt-6 flex flex-col gap-3 rounded-[14px] border border-subtle bg-[#0e1117] p-5">
+            <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-subtle bg-[#0d1017] p-5">
               {[
                 ["preparing", "Preparing your subscription…"],
                 ["signing", "Waiting for your wallet signature…"],
@@ -385,15 +385,15 @@ function SuccessView({
   const isFirstPayment = !payment || BigInt(sub.totalPaid) <= BigInt(payment.amount);
   return (
     <div className="animate-fade-up text-center">
-      <div className={cn("mx-auto inline-flex rounded-full p-3.5", failed ? "border border-warning/35 bg-warning/10 text-warning" : "border border-success/30 bg-success/10 text-success")}>
-        {failed ? <CircleAlert size={30} /> : <BadgeCheck size={30} />}
+      <div className={cn("mx-auto inline-flex rounded-full p-3", failed ? "border border-warning/35 bg-warning/10 text-warning" : "border border-success/30 bg-success/10 text-success")}>
+        {failed ? <CircleAlert size={26} /> : <BadgeCheck size={26} />}
       </div>
-      <h1 className="mt-4 text-[26px] font-bold tracking-[-0.4px] text-ink">{failed ? "You're subscribed — payment pending" : "You're subscribed!"}</h1>
+      <h1 className="mt-4 text-[26px] leading-tight font-semibold tracking-[-0.035em] text-ink">{failed ? "You're subscribed — payment pending" : "You're subscribed!"}</h1>
       <p className="mt-1.5 text-[14px] text-muted">
         {plan.name} · {plan.merchantName}
       </p>
 
-      <div className="mt-5 rounded-[14px] border border-subtle bg-[#0e1117] p-4 text-left">
+      <div className="mt-5 rounded-[12px] border border-subtle bg-[#0d1017] p-4 text-left">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13px] text-muted">{isFirstPayment ? "First payment" : "Latest payment"}</span>
           {trial && !payment ? (
@@ -445,18 +445,16 @@ function SuccessView({
 function Shell({ plan, children }: { plan: CheckoutPlan; children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-[460px] w-[760px] -translate-x-1/2 rounded-full bg-accent/15 blur-[130px]" />
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[360px]" />
       <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5">
         <Link href="/" className="inline-flex items-center gap-2">
-          <LogoMark size={26} />
-          <span className="text-[15px] font-bold text-ink">Recurla</span>
+          <LogoMark size={24} />
+          <span className="text-[18px] font-bold tracking-[-0.045em] text-ink">recurla</span>
         </Link>
         <Link href="/portal" className="text-[13px] text-muted transition-colors hover:text-ink">Subscriber portal ↗</Link>
       </header>
       <main className="relative z-10 flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:pt-12">
-        <div className="gradient-border w-full max-w-[480px] rounded-[22px] p-[1px] shadow-[0_30px_90px_-40px_rgba(153,69,255,0.55)]">
-          <div className="rounded-[21px] bg-surface p-6 sm:p-7">{children}</div>
-        </div>
+        <div className="w-full max-w-[480px] rounded-[18px] border border-subtle2 bg-surface p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] sm:p-7">{children}</div>
       </main>
       <footer className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-8 text-center text-[12px] leading-relaxed text-faint">
         Secured by Solana&apos;s native Subscriptions program · Non-custodial ·{" "}

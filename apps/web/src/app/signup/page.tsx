@@ -7,7 +7,7 @@ export const metadata = { title: "Create your account" };
 export default function SignupPage() {
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-accent/15 blur-[120px]" />
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[420px]" />
       <header className="relative z-10 mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
         <Logo />
         <Link href="/login" className="text-[13.5px] text-muted hover:text-ink">Already have an account? Sign in</Link>

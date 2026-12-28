@@ -58,10 +58,10 @@ function NavLinks({ pathname }: { pathname: string }) {
             href={item.href}
             className={cn(
               "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium transition-colors",
-              active ? "bg-elevated text-ink shadow-[inset_0_0_0_1px_rgba(153,69,255,0.35)]" : "text-muted hover:bg-elevated/60 hover:text-ink",
+              active ? "bg-elevated text-ink" : "text-muted hover:bg-elevated/60 hover:text-ink",
             )}
           >
-            <item.icon size={16} className={active ? "text-accent2" : ""} />
+            <item.icon size={16} className={active ? "text-ink" : "text-faint"} />
             {item.label}
           </Link>
         );
@@ -94,7 +94,7 @@ function Onboarding({ merchant, onDone }: { merchant: Merchant; onDone: (m: Merc
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-12">
-      <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-accent/15 blur-[120px]" />
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[420px]" />
       <div className="relative w-full max-w-lg">
         <div className="mb-6 flex justify-center"><Logo /></div>
         <form onSubmit={submit} className="card p-7 sm:p-8">

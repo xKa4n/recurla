@@ -1,0 +1,24 @@
+[Unit]
+Description=Recurla web (Next.js)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=recurla
+WorkingDirectory=/opt/recurla/app/apps/web
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/npx next start -p 3000
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+# hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/recurla
+
+[Install]
+WantedBy=multi-user.target

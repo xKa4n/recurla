@@ -276,12 +276,22 @@ import { RecurlaButton } from "@recurla/sdk/react";
 
 ---
 
-## Production deployment (summary — details in [docs/MAINNET_PLAN.md](docs/MAINNET_PLAN.md))
+## Production deployment (cheapest: one small VPS)
 
-* **Web + API:** Vercel (or any Node host) with `DATABASE_URL` pointing at managed Postgres (Supabase/Neon).
-* **Billing worker:** small VPS running `npm run worker` under systemd/pm2 (or Vercel Cron hitting `POST /api/charges/run` every minute with `CRON_SECRET`).
-* **Indexer (optional):** the worker already resolves pending charges straight from the chain every tick (`reconcilePendingPayments`), so no extra service is required. For real-time reconciliation add a Helius webhook on the Subscriptions program → `/api/webhooks/helius` (secret via `?secret=…` or `Authorization: Bearer …`).
-* **Secrets:** `RELAYER_SECRET_KEY` only on the worker/API server; give the relayer just enough SOL for fees/rent; the fee wallet is a separate cold wallet.
+**~€4–5/month all-in**: one Ubuntu 24.04 VPS (Hetzner CX22 or similar) runs the Next.js app, the billing worker, PostgreSQL and Caddy (automatic HTTPS). Database, RPC/indexer and e-mail all start on free tiers.
+
+```bash
+git clone --depth 1 https://github.com/xKa4n/recurla.git /opt/recurla/app
+cd /opt/recurla/app
+cp deploy/env.production.example apps/web/.env.local     # fill fee wallet, relayer key, secrets
+DOMAIN=recurla.com bash deploy/setup.sh                  # installs Node/Postgres/Caddy + systemd services + builds
+```
+
+Step-by-step (in Turkish, written for a first deployment): **[docs/DEPLOY_VPS.md](docs/DEPLOY_VPS.md)**. Mainnet checklist, security and monitoring: **[docs/MAINNET_PLAN.md](docs/MAINNET_PLAN.md)**.
+
+* **Worker:** `recurla-worker.service` runs `scripts/worker.ts` (30 s loop: resolves pending charges from the chain, charges due subscriptions, dunning). No separate cron or indexer is required; Vercel Cron → `POST /api/charges/run` with `CRON_SECRET` is an alternative.
+* **Helius webhook (optional):** `/api/webhooks/helius?secret=…` adds real-time reconciliation.
+* **Secrets:** `RELAYER_SECRET_KEY` only on the server; give the relayer ~0.3 SOL; the fee wallet is a separate cold wallet.
 
 ## Known limitations / decisions (MVP)
 

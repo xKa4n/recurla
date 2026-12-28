@@ -12,31 +12,30 @@ export function cn(...parts: (string | false | null | undefined)[]): string {
 
 /* ------------------------------- Logo ------------------------------- */
 
-export function LogoMark({ size = 30 }: { size?: number }) {
+/** Mark: an open outer ring with an inner arc — a recurring cycle. Gradient is reserved for the brand mark and the primary CTA. */
+export function LogoMark({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="recurla-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <linearGradient id="recurla-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop stopColor="#9945FF" />
           <stop offset="1" stopColor="#14F195" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill="url(#recurla-grad)" />
-      <path
-        d="M10 22V10h7.2c2.7 0 4.6 1.7 4.6 4.2 0 1.9-1.1 3.3-2.8 3.9l3.1 3.9h-3.7l-2.6-3.5h-2.6V22H10Zm3.2-6.1h3.7c1.2 0 1.9-.6 1.9-1.6s-.7-1.6-1.9-1.6h-3.7v3.2Z"
-        fill="#07110C"
-      />
+      <path d="M12 2.75a9.25 9.25 0 1 1-8.66 5.94" fill="none" stroke="url(#recurla-grad)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M2.6 3.4v5.5h5.5" fill="none" stroke="url(#recurla-grad)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 7.6a4.4 4.4 0 1 0 4.4 4.4" fill="none" stroke="#EDF0F7" strokeOpacity="0.92" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 export function Logo({ href = "/", subtitle }: { href?: string; subtitle?: string }) {
   return (
-    <a href={href} className="group inline-flex items-center gap-2.5">
-      <LogoMark />
+    <a href={href} className="group inline-flex items-center gap-2">
+      <LogoMark size={subtitle ? 24 : 26} />
       <span className="flex flex-col leading-none">
-        <span className="text-[17px] font-bold tracking-[-0.2px] text-ink">Recurla</span>
-        {subtitle ? <span className="mt-0.5 text-[10px] font-medium tracking-wide text-faint uppercase">{subtitle}</span> : null}
+        <span className="text-[18px] font-bold tracking-[-0.045em] text-ink">recurla</span>
+        {subtitle ? <span className="mt-1 font-mono text-[9.5px] font-medium tracking-[0.16em] text-faint uppercase">{subtitle}</span> : null}
       </span>
     </a>
   );
@@ -162,17 +161,13 @@ export interface StatCardProps {
 export function StatCard({ label, value, sub, icon: Icon, delta, accent }: StatCardProps) {
   return (
     <div className="card relative overflow-hidden p-5">
-      {accent ? <div className="absolute inset-x-0 top-0 h-px gradient-bg opacity-80" /> : null}
-      <div className="flex items-start justify-between gap-3">
-        <div className="text-[12.5px] font-semibold tracking-[0.2px] text-muted">{label}</div>
-        {Icon ? (
-          <span className="rounded-[10px] border border-subtle bg-elevated p-2 text-muted">
-            <Icon size={16} />
-          </span>
-        ) : null}
+      {accent ? <div className="absolute inset-x-0 top-0 h-[2px] gradient-bg opacity-70" /> : null}
+      <div className="flex items-center justify-between gap-3">
+        <div className="eyebrow">{label}</div>
+        {Icon ? <Icon size={15} className="text-faint" /> : null}
       </div>
-      <div className="tabular mt-2.5 text-[28px] leading-none font-bold tracking-[-0.5px] text-ink">{value}</div>
-      <div className="mt-2.5 flex items-center gap-2 text-[12.5px] text-faint">
+      <div className="tabular mt-3 text-[30px] leading-none font-semibold tracking-[-0.035em] text-ink">{value}</div>
+      <div className="mt-3 flex items-center gap-2 text-[12.5px] text-faint">
         {delta ? (
           <span className={cn("badge !px-2 !py-0", delta.positive ? "border-success/30 bg-success/10 text-success" : "border-warning/30 bg-warning/10 text-warning")}>
             {delta.value}
@@ -224,7 +219,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
-      <div className={cn("animate-fade-up relative flex max-h-[90vh] w-full flex-col rounded-[18px] border border-subtle bg-surface shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]", width)}>
+      <div className={cn("animate-fade-up relative flex max-h-[90vh] w-full flex-col rounded-[16px] border border-subtle2 bg-surface shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]", width)}>
         <div className="flex items-start justify-between gap-4 border-b border-subtle px-6 py-4.5">
           <div>
             <h2 className="text-[18px] font-semibold text-ink">{title}</h2>
@@ -281,8 +276,8 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.4px] text-ink">{title}</h1>
-        {subtitle ? <p className="mt-1.5 max-w-2xl text-[14.5px] text-muted">{subtitle}</p> : null}
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.035em] text-ink">{title}</h1>
+        {subtitle ? <p className="mt-1.5 max-w-2xl text-[14px] text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
     </div>
