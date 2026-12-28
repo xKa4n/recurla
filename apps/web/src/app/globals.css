@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0b0d12;
+  --color-surface: #12151d;
+  --color-elevated: #1a1f2b;
+  --color-subtle: #252c3b;
+  --color-ink: #edf0f7;
+  --color-muted: #98a2b3;
+  --color-faint: #667085;
+  --color-accent: #9945ff;
+  --color-accent2: #14f195;
+  --color-success: #14f195;
+  --color-warning: #f5a524;
+  --color-danger: #f04438;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 16px;
+  --animate-fade-up: fade-up 0.25s ease-out both;
+  --animate-pulse-soft: pulse-soft 0.6s ease-out;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0% {
+    background-color: rgba(20, 241, 149, 0.14);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: rgba(153, 69, 255, 0.45);
+  }
+  * {
+    border-color: var(--color-subtle);
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[16px] border border-subtle bg-surface;
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.02) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+  }
+  .card-hover {
+    @apply transition-all duration-200 hover:border-[#343d52] hover:bg-elevated/60;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #9945ff 0%, #14f195 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gradient-bg {
+    background: linear-gradient(135deg, #9945ff 0%, #14f195 100%);
+  }
+  .gradient-border {
+    position: relative;
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      linear-gradient(135deg, rgba(153, 69, 255, 0.7), rgba(20, 241, 149, 0.7)) border-box;
+    border: 1px solid transparent;
+  }
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-sm font-semibold transition-all duration-150 ease-out
+      disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent2 cursor-pointer whitespace-nowrap;
+  }
+  .btn-primary {
+    @apply text-[#07110c];
+    background: linear-gradient(135deg, #9945ff 0%, #14f195 100%);
+    box-shadow: 0 8px 24px -12px rgba(153, 69, 255, 0.7);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+  .btn-secondary {
+    @apply border border-subtle bg-elevated text-ink hover:border-[#3a445a] hover:bg-[#20263580];
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-elevated hover:text-ink;
+  }
+  .btn-danger {
+    @apply border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+  .input {
+    @apply w-full rounded-[12px] border border-subtle bg-[#0e1117] px-3.5 py-2.5 text-sm text-ink placeholder:text-faint
+      outline-none transition-colors focus:border-accent/70 focus:ring-2 focus:ring-accent/20 disabled:opacity-60;
+  }
+  .label {
+    @apply mb-1.5 block text-[12.5px] font-semibold tracking-[0.2px] text-muted;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap;
+  }
+  .table-base {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .table-base thead th {
+    @apply border-b border-subtle px-4 py-3 text-[12px] font-semibold tracking-[0.3px] text-faint uppercase;
+  }
+  .table-base tbody td {
+    @apply border-b border-subtle/60 px-4 py-3.5 align-middle;
+  }
+  .table-base tbody tr {
+    @apply transition-colors duration-150;
+  }
+  .table-base tbody tr:hover {
+    @apply bg-elevated/50;
+  }
+  .link {
+    @apply text-muted underline-offset-4 transition-colors hover:text-ink hover:underline;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #252c3b;
+    border-radius: 8px;
+  }
+}
+
+/* Wallet adapter modal is not used, but some wallets inject their own UI fonts. */
+.wallet-adapter-modal-wrapper {
+  font-family: var(--font-sans);
+}

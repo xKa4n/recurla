@@ -1,0 +1,26 @@
+{
+  "name": "recurla",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web",
+    "packages/shared",
+    "packages/sdk"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @recurla/web",
+    "build": "npm run build -w @recurla/shared && npm run build -w @recurla/sdk && npm run build -w @recurla/web",
+    "test": "npm run test -w @recurla/web",
+    "test:unit": "npm run test:unit -w @recurla/web",
+    "worker": "npm run worker -w @recurla/web",
+    "sdk:build": "npm run build -w @recurla/sdk",
+    "seed": "npm run seed -w @recurla/web",
+    "browser-e2e": "npm run browser-e2e -w @recurla/web",
+    "reset-demo": "bash scripts/reset-demo.sh",
+    "local-validator": "bash apps/web/scripts/local-validator.sh",
+    "test:chain": "npm run test:chain -w @recurla/web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
