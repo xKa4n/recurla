@@ -1,7 +1,7 @@
 # Definition of Done — kabul kriterleri kontrolü
 
 Brief §9'daki kriterler ve brief'in teknik şartları. Her satırda kanıt (test adı, dosya, ekran görüntüsü) var.
-Testler: `npm test` → **52 test / 5 dosya**, tamamı geçiyor. Tarayıcı E2E: `npm run browser-e2e` → geçiyor.
+Testler: `npm test` → **53 test / 5 dosya**, tamamı geçiyor. Tarayıcı E2E: `npm run browser-e2e` → geçiyor.
 
 ## §9 Kabul kriterleri
 
@@ -28,7 +28,7 @@ Testler: `npm test` → **52 test / 5 dosya**, tamamı geçiyor. Tarayıcı E2E:
 | 11 ekran | ✅ | `/`, `/signup`, `/login`, `/app`, `/app/plans`, `/app/subscribers`, `/app/payments`, `/app/integration`, `/app/settings`, `/pay/[planId]`, `/portal` (+ `/docs`, `/terms`, `/privacy`) |
 | Postgres şeması (§6.5) | ✅ | `apps/web/migrations/001_init.sql` + `src/lib/schema.ts` (birebir aynı, testle garanti). `merchants, plans, subscriptions, payments, webhooks, webhook_logs, api_keys` + `sessions, auth_nonces, portal_sessions, email_logs, chain_events` |
 | API endpoint'leri (§6.4) | ✅ | Hepsi mevcut (+ `/api/portal/session` brief'teki adıyla). Tam liste README ve `/docs`'ta |
-| Helius indexer | ✅ | `POST /api/webhooks/helius` (secret korumalı) → `reconcileSignature`: program event'lerini (SubscriptionCreated/Cancelled/Transfer) tx inner instruction'larından çözer, `chain_events`'e yazar, `pending` ödemeyi `success`'e çevirir. `api.test.ts` gerçek bir tahsilat tx'i üzerinden doğruladı (2 transfer event'i). Devnet'te Helius hesabı olmadan canlı webhook aboneliği kurulamadı |
+| Helius indexer | ✅ | `POST /api/webhooks/helius` (secret korumalı) → `reconcileSignature`: program event'lerini (SubscriptionCreated/Cancelled/Transfer) tx inner instruction'larından çözer, `chain_events`'e yazar, `pending` ödemeyi `success`'e çevirir. **Helius'a bağımlı olmadan ücretsiz çözüm:** worker ve `/api/charges/run` her turda `reconcilePendingPayments` çağırır (zincirden bekleyen ödemeleri çözer; düşen tx'i `tx_not_found` ile başarısız sayıp yeniden dener). `api.test.ts` gerçek bir tahsilat tx'i üzerinden hem worker yolunu hem Helius rotasını doğruladı (2 transfer event'i); `dunning.test.ts` düşen tx senaryosunu. Helius bulut webhook aboneliği hesap gerektirdiği için canlı kurulamadı (artık zorunlu değil) |
 | Wallet-adapter (Phantom, Solflare, Backpack, MetaMask Solana) | ✅ | `@solana/wallet-adapter-react` + Phantom/Solflare/Backpack adaptörleri; MetaMask (Solana) ve diğerleri Wallet Standard ile otomatik |
 | SDK (`@recurla/sdk` + `<RecurlaButton>`) | ✅ | `packages/sdk`, `npm run sdk:build` başarılı; `Recurla.checkout.createLink`, `plans/subscriptions/payments`, `verifyWebhookSignature`, `RecurlaButton` |
 | SIWS (domain + nonce + expiry) | ✅ | Mesaj sunucuda üretilip saklanır (`auth_nonces`), tek kullanımlık, 10 dk geçerli; ed25519 doğrulama `tweetnacl` ile; replay/forge reddi testli |
@@ -40,6 +40,6 @@ Testler: `npm test` → **52 test / 5 dosya**, tamamı geçiyor. Tarayıcı E2E:
 
 1. **Canlı devnet koşusu:** devnet SOL'u alınamadı (public RPC faucet `410 Gone`). Aynı program binary'leri yerel validator'a devnet'ten klonlanarak test edildi; işlem formatı, program ID'si ve runtime aynı.
 2. **Gerçek 30 günlük dönem sonrası ikinci tahsilat:** zincir saati beklemeden ikinci dönem tetiklenemez. Motorun zaman çizelgesi mock'lu testlerle, ilk tahsilatın zincir kodu ise gerçek programla doğrulandı.
-3. **Helius bulut webhook'u:** imza doğrulama + event çözümleme gerçek tx ile test edildi; Helius hesabı olmadan canlı abonelik kurulamadı.
+3. **Helius bulut webhook'u:** imza doğrulama + event çözümleme gerçek tx ile test edildi; Helius hesabı olmadan canlı abonelik kurulamadı. Zorunlu değil: worker tarafındaki `reconcilePendingPayments` aynı işi Helius olmadan yapıyor (gerçek tx ile test edildi).
 4. **Tarayıcıda gerçek Phantom/MetaMask eklentisi:** başlıksız Chromium'da WebCrypto ile Phantom uyumlu mock cüzdan kullanıldı; adaptör arayüzü ve işlem imzalama akışı gerçek kodla çalıştı.
 5. **Mainnet:** kasıtlı olarak yapılmadı; plan `docs/MAINNET_PLAN.md`.

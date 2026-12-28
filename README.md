@@ -10,6 +10,7 @@ Non-custodial recurring payments in **USDC / USDT** on Solana, with a merchant d
 | Libraries | `@solana/subscriptions` 0.5.0, `@solana/kit` 7.1.1, `@solana-program/token` 0.15.0 |
 | Stack | Next.js 16 (App Router) + Tailwind 4, Postgres (`pg` or embedded PGlite), TypeScript SDK |
 | Wallets | Phantom, Solflare, Backpack, MetaMask (Solana) + any Wallet Standard wallet |
+| Repo / releases | <https://github.com/xKa4n/recurla> · <https://github.com/xKa4n/recurla/releases> |
 
 ![Landing page](docs/screenshots/01-landing.png)
 
@@ -30,7 +31,7 @@ Non-custodial recurring payments in **USDC / USDT** on Solana, with a merchant d
 | Public checkout: wallet connect → permission screen → one signature → first payment → success | `/pay/[planId]` |
 | Subscriber portal: SIWS sign-in, subscriptions, payment history, cancel on-chain, revoke & reclaim rent | `/portal` |
 | Billing engine: due charges, atomic 99.01/0.99 split, dunning (24h → 72h → past due), webhooks, e-mails | `apps/web/src/lib/charges.ts`, `apps/web/scripts/worker.ts` |
-| Indexer: Helius webhook → event decoding → payment/state reconciliation | `apps/web/src/lib/indexer.ts`, `/api/webhooks/helius` |
+| Indexer: worker-side pending reconciliation (no Helius needed) + Helius webhook → event decoding → payment/state reconciliation | `apps/web/src/lib/indexer.ts`, `/api/webhooks/helius` |
 | SDK: `@recurla/sdk` (`Recurla` client, `verifyWebhookSignature`) + `<RecurlaButton>` | `packages/sdk` |
 | Shared logic: fee math, intervals, SIWS message, formatting | `packages/shared` |
 
@@ -98,7 +99,7 @@ recurla/
 
 The demo runs against a **local Solana validator with the real Subscriptions / SPL Token / ATA programs cloned from devnet**. You get free SOL from the local faucet and a self-contained test "USDC" mint you control.
 
-Prerequisites: Node 20+, and `solana-test-validator` on PATH (Solana/Agave CLI; any recent 2.x/4.x release works).
+Prerequisites: Node 20+ and `solana-test-validator`. No Solana CLI? Run `./scripts/install-solana-cli.sh` once (downloads the Agave binaries into `~/.cache/recurla/agave`, no root needed) — `npm run local-validator` picks it up automatically. The demo ledger lives in `~/.cache/recurla/ledger`.
 
 ```bash
 # 1. dependencies
@@ -132,7 +133,7 @@ scripts/reset-demo.sh              # clean DB + seed + restart dev on :3005
 npm run browser-e2e                # Playwright + WebCrypto "Phantom" mock wallet
 ```
 
-It drives the full journey and saves screenshots to `/tmp/opencode/shots`: wallet sign-up (SIWS) → dashboard → create a plan on-chain (wallet-signed) → integration page (QR, API key) → subscriber checkout (connect, consent, one signature, first payment) → portal (SIWS, payment history, cancel on-chain) → merchant dashboard/subscribers/payments/settings/docs/mobile.
+It drives the full journey and saves screenshots to `~/.cache/recurla/shots`: wallet sign-up (SIWS) → dashboard → create a plan on-chain (wallet-signed) → integration page (QR, API key) → subscriber checkout (connect, consent, one signature, first payment) → portal (SIWS, payment history, cancel on-chain) → merchant dashboard/subscribers/payments/settings/docs/mobile.
 
 ---
 
@@ -178,7 +179,7 @@ npx vitest run tests/chain tests/integration/checkout.test.ts --testTimeout=3000
 
 ```bash
 npm run local-validator     # required for chain/integration tests (or set SOLANA_RPC_URL)
-npm test                    # 52 tests: unit + real-program chain + dunning + API routes
+npm test                    # 53 tests: unit + real-program chain + dunning + API routes
 npm run test:unit           # 13 pure unit tests (no validator / DB needed)
 npm run test:chain          # real-program chain + checkout tests only
 ```
@@ -188,8 +189,8 @@ npm run test:chain          # real-program chain + checkout tests only
 | `tests/unit/core.test.ts` | fee split (10 USDC → 9.901 / 0.099, floor rounding, parts sum to gross), partial pulls, intervals, amount parsing/formatting, SIWS message, webhook HMAC (valid/tampered/stale), error classification, schema copy matches `.sql` |
 | `tests/chain/program.test.ts` | real program: `create_plan` → `init_subscription_authority` + `subscribe` in one tx → Recurla split charge → on-chain balances exactly 9.901 / 0.099, second charge in the same period rejected by the program, insufficient balance fails cleanly with no funds moved, `cancel_subscription` sets expiry to period end |
 | `tests/integration/checkout.test.ts` | backend libraries end-to-end on the real program + embedded Postgres: merchant, plan prepare/confirm (terms verified on-chain), checkout confirm → first payment → DB + balances, idempotent confirm, insufficient balance → `payment.failed` + 24h retry, webhooks delivered to a real HTTP listener and signature verified, portal cancel on-chain + mirror, merchant cancel, dashboard numbers |
-| `tests/integration/dunning.test.ts` | billing engine with time travel (chain boundary mocked): failure #1 → 24h, #2 → 72h, #3 → `past_due` (+ webhook + e-mail), further retries, success after past due → `active`, already-collected skip, partial pull split, leases against concurrent workers, paused plan, on-chain cancel mirror, confirmation timeout → pending + retry, multiple due subscriptions |
-| `tests/integration/api.test.ts` | every route handler via `NextRequest`: SIWS nonce/verify/replay/forgery, e-mail signup/login, wallet linking, me/onboarding, plan prepare/confirm/pause + validations, API keys hashed + `/api/v1`, checkout prepare/confirm/status, subscribers/payments/CSV, webhooks add/test/logs/toggle, Helius reconciliation of a real tx's events (2 transfer events), cron auth, QR, portal session/list/cancel, account deletion |
+| `tests/integration/dunning.test.ts` | billing engine with time travel (chain boundary mocked): failure #1 → 24h, #2 → 72h, #3 → `past_due` (+ webhook + e-mail), further retries, success after past due → `active`, already-collected skip, partial pull split, leases against concurrent workers, paused plan, on-chain cancel mirror, confirmation timeout → pending + retry, pending-charge reconciliation (dropped tx → failed + retry queued), multiple due subscriptions |
+| `tests/integration/api.test.ts` | every route handler via `NextRequest`: SIWS nonce/verify/replay/forgery, e-mail signup/login, wallet linking, me/onboarding, plan prepare/confirm/pause + validations, API keys hashed + `/api/v1`, checkout prepare/confirm/status, subscribers/payments/CSV, webhooks add/test/logs/toggle, worker-side and Helius reconciliation of a real tx's events (2 transfer events), cron auth, QR, portal session/list/cancel, account deletion |
 
 `tests/helpers/chain.ts` builds the same transactions the browser builds (kit signers instead of a wallet) and is reused by the tests and the seed script.
 
@@ -266,7 +267,7 @@ import { RecurlaButton } from "@recurla/sdk/react";
 
 * **Web + API:** Vercel (or any Node host) with `DATABASE_URL` pointing at managed Postgres (Supabase/Neon).
 * **Billing worker:** small VPS running `npm run worker` under systemd/pm2 (or Vercel Cron hitting `POST /api/charges/run` every minute with `CRON_SECRET`).
-* **Indexer:** Helius webhook on the Subscriptions program → `/api/webhooks/helius?secret=…` (or `Authorization: Bearer …`).
+* **Indexer (optional):** the worker already resolves pending charges straight from the chain every tick (`reconcilePendingPayments`), so no extra service is required. For real-time reconciliation add a Helius webhook on the Subscriptions program → `/api/webhooks/helius` (secret via `?secret=…` or `Authorization: Bearer …`).
 * **Secrets:** `RELAYER_SECRET_KEY` only on the worker/API server; give the relayer just enough SOL for fees/rent; the fee wallet is a separate cold wallet.
 
 ## Known limitations / decisions (MVP)
@@ -277,7 +278,8 @@ import { RecurlaButton } from "@recurla/sdk/react";
 * "Remind / retry" in the subscriber drawer immediately retries the due charge (Recurla does not store subscriber e-mails, so reminders to subscribers are delivered through the merchant's own channels via `payment.failed` / `subscription.past_due` webhooks). Merchant past-due e-mails are supported via Resend.
 * Pausing/canceling from the merchant dashboard updates Recurla's database; it does not send an on-chain transaction (only the subscriber's wallet can cancel/revoke their delegation, which is exactly what `/portal` does).
 * Webhooks are delivered synchronously (one attempt, 8 s timeout) with full logging — no automatic re-delivery queue yet.
-* The SDK is ready to publish (`npm run sdk:build` → `packages/sdk/dist`) but is not on npm; GitHub/X links are placeholders.
+* The SDK is not on npm yet (needs the owner's `npm login`); install it from the [v0.1.0 release tarball](https://github.com/xKa4n/recurla/releases/download/v0.1.0/recurla-sdk-0.1.0.tgz) instead. The X link (`x.com/recurla`) is a placeholder.
+* CI workflow is provided as `docs/ci-workflow.yml` (copy it to `.github/workflows/ci.yml` via the GitHub UI; the CLI token used to create the repo lacked the `workflow` scope).
 * Monthly = 30 days and yearly = 365 days because the program counts periods in whole hours, max 365 days.
 
 ## Definition of Done

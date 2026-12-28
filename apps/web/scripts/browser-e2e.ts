@@ -14,7 +14,7 @@ import bs58 from "bs58";
 const root = path.resolve(import.meta.dirname, "..");
 const keys = JSON.parse(fs.readFileSync(path.join(root, ".demo-keys.json"), "utf8")) as Record<string, { address: string; secretKey: string }>;
 const BASE = process.env.BASE_URL || "http://localhost:3005";
-const SHOTS = process.env.SHOTS_DIR || "/tmp/opencode/shots";
+const SHOTS = process.env.SHOTS_DIR || path.join(process.env.XDG_CACHE_HOME || path.join(process.env.HOME || "", ".cache"), "recurla", "shots");
 const CHROME = process.env.CHROME_PATH || path.join(process.env.HOME || "", ".cache/ms-playwright/chromium-1234/chrome-linux64/chrome");
 fs.mkdirSync(SHOTS, { recursive: true });
 

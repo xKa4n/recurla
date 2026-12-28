@@ -239,7 +239,7 @@ DATABASE_URL                   postgres://…   (or PGLITE_DIR for embedded)
 CRON_SECRET                    protects /api/charges/run
 HELIUS_WEBHOOK_SECRET          protects /api/webhooks/helius
 RESEND_API_KEY                 optional, for past-due e-mails (logged otherwise)`}</Code>
-            <p><strong className="text-ink">Helius indexer:</strong> create a webhook for program <code className="mono text-[12.5px]">De1eg…avR44</code> (or your plan accounts), point it to <code className="mono text-[12.5px]">/api/webhooks/helius</code> with <code className="mono text-[12.5px]">Authorization: Bearer &lt;HELIUS_WEBHOOK_SECRET&gt;</code>. Each transaction is decoded (SubscriptionCreated / Cancelled / Transfer events), stored in <code className="mono text-[12.5px]">chain_events</code> and reconciled with pending payments. It is a safety net: the worker already records every charge it makes.</p>
+            <p><strong className="text-ink">Indexer (optional):</strong> the worker and <code className="mono text-[12.5px]">/api/charges/run</code> already reconcile pending charges straight from the chain on every tick, so a separate indexer is not required. For real-time reconciliation add a Helius webhook for program <code className="mono text-[12.5px]">De1eg…avR44</code> pointing to <code className="mono text-[12.5px]">/api/webhooks/helius</code> with <code className="mono text-[12.5px]">Authorization: Bearer &lt;HELIUS_WEBHOOK_SECRET&gt;</code>: each transaction is decoded (SubscriptionCreated / Cancelled / Transfer events), stored in <code className="mono text-[12.5px]">chain_events</code> and reconciled with pending payments.</p>
           </Section>
 
           <Section id="faq" title="FAQ">

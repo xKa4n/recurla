@@ -7,14 +7,17 @@
 #   SOLANA_BIN=/tmp/opencode/agave/solana-release/bin ./scripts/local-validator.sh
 set -euo pipefail
 
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/recurla"
 BIN_DIR="${SOLANA_BIN:-}"
 if [ -n "$BIN_DIR" ]; then BIN="$BIN_DIR/solana-test-validator"; else BIN="$(command -v solana-test-validator || true)"; fi
+if [ -z "$BIN" ] && [ -x "$CACHE_DIR/agave/solana-release/bin/solana-test-validator" ]; then BIN="$CACHE_DIR/agave/solana-release/bin/solana-test-validator"; fi
 if [ -z "$BIN" ] || [ ! -x "$BIN" ]; then
-  echo "solana-test-validator not found. Install the Solana CLI or set SOLANA_BIN." >&2
+  echo "solana-test-validator not found. Install the Solana CLI (or run scripts/install-solana-cli.sh) or set SOLANA_BIN." >&2
   exit 1
 fi
 
-LEDGER="${LEDGER:-/tmp/opencode/recurla-ledger}"
+LEDGER="${LEDGER:-$CACHE_DIR/ledger}"
+mkdir -p "$CACHE_DIR"
 RPC_PORT="${RPC_PORT:-8899}"
 rm -rf "$LEDGER"
 
