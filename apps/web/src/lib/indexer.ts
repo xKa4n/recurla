@@ -3,6 +3,7 @@ import { nowSecs } from "@recurla/shared";
 import { db, num, tx } from "@/lib/db";
 import { newId } from "@/lib/ids";
 import { getRpc } from "@/lib/solana/relayer";
+import { withRpcRetry } from "@/lib/solana/retry";
 import { PROGRAM_ID, subscriptionPdaOf } from "@/lib/solana/core";
 import { dispatchEvent } from "@/lib/webhooks";
 import { serializeMerchant, serializePayment, serializePlan, serializeSubscription } from "@/lib/serialize";
@@ -116,9 +117,15 @@ export async function fetchChainEvents(sig: string): Promise<{ found: boolean; f
   const rpc = getRpc();
   let txRes: JsonTx | null;
   try {
-    txRes = (await rpc
-      .getTransaction(sig as never, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" })
-      .send()) as unknown as JsonTx | null;
+    // Public RPCs throttle: retry transient errors before concluding the tx is unknown.
+    txRes = await withRpcRetry(
+      async () =>
+        (await rpc
+          .getTransaction(sig as never, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" })
+          .send()) as unknown as JsonTx | null,
+      4,
+      1500,
+    );
   } catch {
     return { found: false, failed: false, events: [], logs: [] };
   }

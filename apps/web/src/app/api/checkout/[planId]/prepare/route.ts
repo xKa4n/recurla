@@ -46,6 +46,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ planId: st
     plan: serializePlan(plan),
     merchantName: merchantRes.rows[0]?.name || "Recurla merchant",
     alreadySubscribed: Boolean(existingRes.rows[0] && existingRes.rows[0].status !== "canceled") || (subChain.exists && subChain.expiresAtTs === 0),
+    // A canceled-but-not-yet-revoked on-chain subscription PDA still exists, so the program
+    // would reject a new `subscribe`. The subscriber must close it in the portal first.
+    previousCanceled: subChain.exists && subChain.expiresAtTs !== 0,
+    previousCanceledExpiresAt: subChain.exists && subChain.expiresAtTs !== 0 ? subChain.expiresAtTs : null,
     chain: {
       planPda: plan.onchain_pubkey,
       planId: String(plan.onchain_plan_id),

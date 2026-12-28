@@ -10,7 +10,7 @@ import nacl from "tweetnacl";
 import bs58 from "bs58";
 import { NextRequest } from "next/server";
 import crypto from "node:crypto";
-import { airdrop, base58Secret, cancelOnChain, createPlanOnChain, getOrCreateAta, mintTestTokens, newKey, RPC_URL, subscribeOnChain, type TestKey } from "../helpers/chain";
+import { airdrop, base58Secret, cancelOnChain, createPlanOnChain, getOrCreateAta, keyFromSecret, mintTestTokens, newKey, RPC_URL, subscribeOnChain, type TestKey } from "../helpers/chain";
 import { IS_LOCAL } from "../helpers/env";
 import { ensureDb } from "@/lib/db";
 import { resetRelayer } from "@/lib/solana/relayer";
@@ -82,6 +82,13 @@ function cookieOf(res: Response, name: string): string {
   return "";
 }
 
+async function pickKey(secretEnv: string, sol: number): Promise<TestKey> {
+  if (process.env[secretEnv]) return keyFromSecret(process.env[secretEnv]!);
+  const k = await newKey();
+  if (IS_LOCAL) await airdrop(k.address, sol);
+  return k;
+}
+
 function sign(wallet: TestKey, message: string): string {
   return Buffer.from(nacl.sign.detached(new TextEncoder().encode(message), wallet.secretKey)).toString("base64");
 }
@@ -128,16 +135,11 @@ describe("HTTP API — full merchant journey", () => {
     if (!addr || typeof addr === "string") throw new Error("no port");
     hookUrl = `http://127.0.0.1:${addr.port}/hook`;
 
-    relayer = await newKey();
-    merchant = await newKey();
-    feeWallet = await newKey();
-    subscriber = await newKey();
-    emailUserWallet = await newKey();
-    if (IS_LOCAL) {
-      await airdrop(relayer.address, 25);
-      await airdrop(merchant.address, 5);
-      await airdrop(subscriber.address, 5);
-    }
+    relayer = await pickKey("E2E_RELAYER_SECRET", 25);
+    merchant = await pickKey("E2E_MERCHANT_SECRET", 5);
+    feeWallet = await pickKey("E2E_FEE_SECRET", 1);
+    subscriber = await pickKey("E2E_SUBSCRIBER_SECRET", 5);
+    emailUserWallet = await pickKey("E2E_SUBSCRIBER2_SECRET", 4);
     process.env.SOLANA_RPC_URL = RPC_URL;
     process.env.NEXT_PUBLIC_SOLANA_RPC_URL = RPC_URL;
     process.env.RELAYER_SECRET_KEY = base58Secret(relayer);
@@ -338,6 +340,12 @@ describe("HTTP API — full merchant journey", () => {
     expect(early.status).toBe(409);
     expect((await early.json()).error.code).toBe("not_subscribed_onchain");
 
+    const { tokenBalance } = await import("../helpers/chain");
+    const merchantAta = await getOrCreateAta(relayer, merchant.address, mint);
+    const feeAta = await getOrCreateAta(relayer, feeWallet.address, mint);
+    const merchantBefore = await tokenBalance(merchantAta);
+    const feeBefore = await tokenBalance(feeAta);
+
     // Subscriber wallet signs one transaction: ATA + SubscriptionAuthority + subscribe.
     const sub = await subscribeOnChain({
       subscriber,
@@ -369,12 +377,9 @@ describe("HTTP API — full merchant journey", () => {
     subscriptionId = confirmed.subscription.id;
     paymentTxSig = confirmed.payment.txSig;
 
-    // Balances: exactly 99.01% / 0.99% on-chain.
-    const { tokenBalance } = await import("../helpers/chain");
-    const merchantAta = await getOrCreateAta(relayer, merchant.address, mint);
-    const feeAta = await getOrCreateAta(relayer, feeWallet.address, mint);
-    expect(await tokenBalance(merchantAta)).toBe(9_901_000n);
-    expect(await tokenBalance(feeAta)).toBe(99_000n);
+    // Balances: exactly 99.01% / 0.99% on-chain (deltas of this charge, so devnet reruns work too).
+    expect(await tokenBalance(merchantAta)).toBe(merchantBefore + 9_901_000n);
+    expect(await tokenBalance(feeAta)).toBe(feeBefore + 99_000n);
 
     const status = await (await checkoutStatus.GET(req(`/api/checkout/${planId}/status?wallet=${subscriber.address}`), ctxPlan(planId))).json();
     expect(status.subscription).toMatchObject({ id: subscriptionId, status: "active", totalPaid: "10000000" });

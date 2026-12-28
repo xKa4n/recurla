@@ -32,6 +32,7 @@ import {
 } from "@solana/kit";
 import { getCreatePlanOverlayInstructionAsync } from "@solana/subscriptions";
 import { sleep } from "@recurla/shared";
+import { withRpcRetry } from "../src/lib/solana/retry";
 
 const root = path.resolve(import.meta.dirname, "..");
 const keysPath = path.join(root, ".demo-keys.json");
@@ -62,7 +63,7 @@ async function confirmSig(sig: string) {
 }
 
 async function ensureSol(k: Keypair, minSol: number, label: string) {
-  const bal = await conn.getBalance(k.publicKey);
+  const bal = await withRpcRetry(() => conn.getBalance(k.publicKey));
   if (bal >= minSol * LAMPORTS_PER_SOL) return;
   if (!LOCAL) {
     console.error(`✗ ${label} (${k.publicKey.toBase58()}) has ${bal / LAMPORTS_PER_SOL} SOL, needs ~${minSol}. Fund it via a devnet faucet, then re-run.`);
@@ -74,7 +75,7 @@ async function ensureSol(k: Keypair, minSol: number, label: string) {
 }
 
 async function sendKitIxs(payer: KeyPairSigner, ixs: Awaited<ReturnType<typeof getCreatePlanOverlayInstructionAsync>>[]): Promise<string> {
-  const { value: latestBlockhash } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();
+  const { value: latestBlockhash } = await withRpcRetry(() => rpc.getLatestBlockhash({ commitment: "confirmed" }).send());
   const message = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(payer, m),
@@ -83,9 +84,10 @@ async function sendKitIxs(payer: KeyPairSigner, ixs: Awaited<ReturnType<typeof g
   );
   const signed = await signTransactionMessageWithSigners(message);
   const sig = getSignatureFromTransaction(signed);
-  await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", skipPreflight: false }).send();
+  const wire = getBase64EncodedWireTransaction(signed);
+  await withRpcRetry(() => rpc.sendTransaction(wire, { encoding: "base64", skipPreflight: false }).send());
   for (let i = 0; i < 60; i++) {
-    const st = (await rpc.getSignatureStatuses([sig as never], { searchTransactionHistory: true }).send()).value[0];
+    const st = (await withRpcRetry(() => rpc.getSignatureStatuses([sig as never], { searchTransactionHistory: true }).send())).value[0];
     if (st?.err) throw new Error(`send failed: ${JSON.stringify(st.err)}`);
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return sig;
     await sleep(500);
@@ -102,27 +104,27 @@ async function main() {
   await ensureSol(feeKp, LOCAL ? 0.2 : 0.02, "feeWallet");
 
   // 1) Demo mint
-  const mintInfo = await conn.getAccountInfo(mintKp.publicKey);
+  const mintInfo = await withRpcRetry(() => conn.getAccountInfo(mintKp.publicKey));
   if (!mintInfo) {
     if (!LOCAL && process.env.SEED_CREATE_MINT !== "1") {
       console.error("✗ Demo mint does not exist on this cluster. Set SEED_CREATE_MINT=1 to create it (mint authority = relayer), or set NEXT_PUBLIC_USDC_MINT to an existing mint you control and re-run gen-keys.");
       process.exit(1);
     }
     console.log(`→ creating demo USDC mint ${mintKp.publicKey.toBase58()}`);
-    await createMint(conn, relayerKp, relayerKp.publicKey, null, 6, mintKp);
+    await withRpcRetry(() => createMint(conn, relayerKp, relayerKp.publicKey, null, 6, mintKp));
   } else {
     console.log(`✓ demo mint exists: ${mintKp.publicKey.toBase58()}`);
   }
 
   // 2) Token accounts + subscriber balance
-  const merchantAta = await getOrCreateAssociatedTokenAccount(conn, relayerKp, mintKp.publicKey, merchantKp.publicKey);
-  const feeAta = await getOrCreateAssociatedTokenAccount(conn, relayerKp, mintKp.publicKey, feeKp.publicKey);
-  const subscriberAta = await getOrCreateAssociatedTokenAccount(conn, relayerKp, mintKp.publicKey, subscriberKp.publicKey);
+  const merchantAta = await withRpcRetry(() => getOrCreateAssociatedTokenAccount(conn, relayerKp, mintKp.publicKey, merchantKp.publicKey));
+  const feeAta = await withRpcRetry(() => getOrCreateAssociatedTokenAccount(conn, relayerKp, mintKp.publicKey, feeKp.publicKey));
+  const subscriberAta = await withRpcRetry(() => getOrCreateAssociatedTokenAccount(conn, relayerKp, mintKp.publicKey, subscriberKp.publicKey));
   const bal = Number((await conn.getTokenAccountBalance(subscriberAta.address)).value.amount);
   if (bal < 200_000_000) {
     const topUp = BigInt(1_000_000_000 - bal); // top up to 1000 tokens
     console.log(`→ minting ${Number(topUp) / 1e6} demo USDC to subscriber ${subscriberKp.publicKey.toBase58()}`);
-    await mintTo(conn, relayerKp, mintKp.publicKey, subscriberAta.address, relayerKp, topUp);
+    await withRpcRetry(() => mintTo(conn, relayerKp, mintKp.publicKey, subscriberAta.address, relayerKp, topUp));
   }
   console.log(`✓ balances: subscriber=${(await conn.getTokenAccountBalance(subscriberAta.address)).value.uiAmountString} merchant=${(await conn.getTokenAccountBalance(merchantAta.address)).value.uiAmountString} fee=${(await conn.getTokenAccountBalance(feeAta.address)).value.uiAmountString}`);
 

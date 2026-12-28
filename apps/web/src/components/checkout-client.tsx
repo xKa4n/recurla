@@ -42,6 +42,8 @@ interface PrepareResult {
   plan: { id: string; name: string; amount: string; token: string; intervalSecs: number; trialSecs: number; mint: string; onchainPubkey: string; onchainPlanId: string; ownerWallet: string; active: boolean; checkoutUrl: string };
   merchantName: string;
   alreadySubscribed: boolean;
+  previousCanceled?: boolean;
+  previousCanceledExpiresAt?: number | null;
   chain: {
     planPda: string;
     planId: string;
@@ -97,6 +99,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
   const [payment, setPayment] = useState<PayView | null>(null);
   const [trial, setTrial] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const period = periodWord(plan.intervalSecs);
@@ -179,8 +182,17 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
       return;
     }
     try {
+      setNotice(null);
       setPhase("preparing");
       const prep = await apiFetch<PrepareResult>(`/api/checkout/${plan.id}/prepare`, { method: "POST", body: { wallet } });
+      if (prep.previousCanceled) {
+        setPhase("idle");
+        setNotice(
+          `You already canceled a subscription to this plan${prep.previousCanceledExpiresAt ? ` (access until ${formatDate(prep.previousCanceledExpiresAt)})` : ""}. ` +
+            `Open the subscriber portal, close the old subscription with “Close & reclaim rent”, then come back here to subscribe again.`,
+        );
+        return;
+      }
       if (!prep.alreadySubscribed) {
         setPhase("signing");
         const ixs = await buildSubscribeIxs({
@@ -274,6 +286,14 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
             </div>
           </div>
 
+          {notice ? (
+            <div className="animate-fade-up mt-6 rounded-[14px] border border-warning/35 bg-warning/[0.08] p-4 text-[13.5px] leading-relaxed text-warning">
+              <div className="mb-1 flex items-center gap-2 font-semibold"><Info size={15} /> Previous subscription canceled</div>
+              {notice}{" "}
+              <Link href="/portal" className="font-semibold underline">Open subscriber portal</Link>
+            </div>
+          ) : null}
+
           {!connected ? (
             <div className="mt-6">
               <ConnectWalletButton className="w-full !py-3.5 !text-[15px]" />
@@ -362,6 +382,7 @@ function SuccessView({
   const failed = payment?.status === "failed";
   const pending = payment?.status === "pending" || polling;
   const succeeded = payment?.status === "success";
+  const isFirstPayment = !payment || BigInt(sub.totalPaid) <= BigInt(payment.amount);
   return (
     <div className="animate-fade-up text-center">
       <div className={cn("mx-auto inline-flex rounded-full p-3.5", failed ? "border border-warning/35 bg-warning/10 text-warning" : "border border-success/30 bg-success/10 text-success")}>
@@ -374,7 +395,7 @@ function SuccessView({
 
       <div className="mt-5 rounded-[14px] border border-subtle bg-[#0e1117] p-4 text-left">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] text-muted">First payment</span>
+          <span className="text-[13px] text-muted">{isFirstPayment ? "First payment" : "Latest payment"}</span>
           {trial && !payment ? (
             <span className="badge border-accent/40 bg-accent/15 text-[#c4a1ff]">Free trial</span>
           ) : succeeded ? (

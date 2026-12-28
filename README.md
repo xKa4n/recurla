@@ -191,7 +191,10 @@ npm run local-validator     # required for chain/integration tests (or set SOLAN
 npm test                    # 53 tests: unit + real-program chain + dunning + API routes
 npm run test:unit           # 13 pure unit tests (no validator / DB needed)
 npm run test:chain          # real-program chain + checkout tests only
+npm run test:sdk            # 7 SDK tests against the built package (packages/sdk/dist)
 ```
+
+**All 53 tests also pass against real devnet** (`SOLANA_RPC_URL=https://api.devnet.solana.com` + the `E2E_*` env from `scripts/e2e-keys.ts`), and the browser E2E passes on devnet.
 
 | File | What it proves |
 |---|---|
@@ -284,7 +287,9 @@ import { RecurlaButton } from "@recurla/sdk/react";
 
 * Amount, interval, token and destination wallets are immutable on-chain. "Edit" only changes the display name/description; "Pause" stops new checkouts and automated charges (the on-chain plan is not sunset — the merchant can still pull directly). To change the price, create a new plan.
 * Changing the payout wallet in Settings affects **new plans only** (existing plans keep their on-chain `destinations`).
-* Trials are tracked off-chain.
+* Trials are tracked off-chain (the first charge is delayed by the trial length; the on-chain billing period still starts at subscribe time, so the first paid period ends `trial` earlier than a full period after the trial).
+* A canceled subscription keeps its on-chain account until the paid period ends. Until it is closed in the portal ("Close & reclaim rent"), the program rejects a new subscription to the same plan for that wallet — the checkout explains this.
+* Terms of Service and Privacy Policy are complete templates written for this product, not legal advice; have counsel review them before a commercial launch.
 * "Remind / retry" in the subscriber drawer immediately retries the due charge (Recurla does not store subscriber e-mails, so reminders to subscribers are delivered through the merchant's own channels via `payment.failed` / `subscription.past_due` webhooks). Merchant past-due e-mails are supported via Resend.
 * Pausing/canceling from the merchant dashboard updates Recurla's database; it does not send an on-chain transaction (only the subscriber's wallet can cancel/revoke their delegation, which is exactly what `/portal` does).
 * Webhooks are delivered synchronously (one attempt, 8 s timeout) with full logging — no automatic re-delivery queue yet.

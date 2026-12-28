@@ -1,7 +1,7 @@
 # Definition of Done — kabul kriterleri kontrolü
 
 Brief §9'daki kriterler ve brief'in teknik şartları. Her satırda kanıt (test adı, dosya, ekran görüntüsü) var.
-Testler: `npm test` → **53 test / 5 dosya**, tamamı geçiyor. Tarayıcı E2E: `npm run browser-e2e` → geçiyor. **Devnet koşusu (29 Aralık 2026):** `npm run test:chain` → 12/12 test `https://api.devnet.solana.com` üzerinde geçti; tarayıcı E2E devnet'te geçti (plan oluşturma → checkout → ilk ödeme → portal iptali).
+Testler: `npm test` → **53 test / 5 dosya**, tamamı geçiyor. Tarayıcı E2E: `npm run browser-e2e` → geçiyor. **Devnet koşusu (29 Aralık 2026):** tüm paket `https://api.devnet.solana.com` üzerinde **53/53** geçti (unit + chain + checkout + dunning + API rotaları); tarayıcı E2E devnet'te geçti (plan oluşturma → checkout → ilk ödeme → portal iptali). SDK: `npm run test:sdk` → 7/7; GitHub Release tarball'ı temiz bir projeye kurulup import edilerek doğrulandı.
 
 ## §9 Kabul kriterleri
 

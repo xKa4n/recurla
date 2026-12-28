@@ -18,7 +18,8 @@
     "browser-e2e": "npm run browser-e2e -w @recurla/web",
     "reset-demo": "bash scripts/reset-demo.sh",
     "local-validator": "bash apps/web/scripts/local-validator.sh",
-    "test:chain": "npm run test:chain -w @recurla/web"
+    "test:chain": "npm run test:chain -w @recurla/web",
+    "test:sdk": "npm run build -w @recurla/sdk && npm test -w @recurla/sdk"
   },
   "engines": {
     "node": ">=20"
