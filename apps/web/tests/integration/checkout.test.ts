@@ -187,9 +187,19 @@ describe("checkout → first charge → webhooks → cancel (real program)", () 
   });
 
   let firstTxSig = "";
+  // Balances are compared as deltas so the suite can be re-run against the same devnet wallets.
+  let subBefore = 0n;
+  let subAfterCharge = 0n;
+  let merchantBefore = 0n;
+  let merchantAfterCharge = 0n;
+  let feeBefore = 0n;
+  let feeAfterCharge = 0n;
   it("confirming checkout registers the subscriber and collects the first payment: 99.01% / 0.99%", async () => {
     const plan = (await db<{ id: string }>(`SELECT id FROM plans LIMIT 1`)).rows[0];
     const now = Math.floor(Date.now() / 1000);
+    subBefore = await tokenBalance(subscriberAta);
+    merchantBefore = await tokenBalance(merchantAta);
+    feeBefore = await tokenBalance(feeAta);
     const res = await confirmCheckoutSubscription(plan.id, subscriber.address, { now });
     expect(res.created).toBe(true);
     expect(res.subscription.status).toBe("active");
@@ -201,10 +211,13 @@ describe("checkout → first charge → webhooks → cancel (real program)", () 
     expect(res.payment?.txSig).toBeTruthy();
     firstTxSig = res.payment!.txSig!;
 
-    // On-chain balances moved exactly as the brief requires.
-    expect(await tokenBalance(subscriberAta)).toBe(90_000_000n);
-    expect(await tokenBalance(merchantAta)).toBe(MERCHANT_SHARE);
-    expect(await tokenBalance(feeAta)).toBe(FEE);
+    // On-chain balances moved exactly as the brief requires (deltas of this charge).
+    expect(await tokenBalance(subscriberAta)).toBe(subBefore - AMOUNT);
+    expect(await tokenBalance(merchantAta)).toBe(merchantBefore + MERCHANT_SHARE);
+    expect(await tokenBalance(feeAta)).toBe(feeBefore + FEE);
+    subAfterCharge = subBefore - AMOUNT;
+    merchantAfterCharge = merchantBefore + MERCHANT_SHARE;
+    feeAfterCharge = feeBefore + FEE;
 
     // Subscription bookkeeping.
     const sub = await getSubscriptionView(res.subscription.id);
@@ -235,9 +248,9 @@ describe("checkout → first charge → webhooks → cancel (real program)", () 
     const res = await confirmCheckoutSubscription(plan.id, subscriber.address);
     expect(res.created).toBe(false);
     expect(res.subscription.status).toBe("active");
-    expect(await tokenBalance(subscriberAta)).toBe(90_000_000n);
-    expect(await tokenBalance(merchantAta)).toBe(MERCHANT_SHARE);
-    expect(await tokenBalance(feeAta)).toBe(FEE);
+    expect(await tokenBalance(subscriberAta)).toBe(subAfterCharge);
+    expect(await tokenBalance(merchantAta)).toBe(merchantAfterCharge);
+    expect(await tokenBalance(feeAta)).toBe(feeAfterCharge);
     const payments = await listPayments((await db<{ merchant_id: string }>(`SELECT merchant_id FROM plans LIMIT 1`)).rows[0].merchant_id);
     expect(payments.filter((p) => p.status === "success")).toHaveLength(1);
     // No new webhooks (nothing changed).
@@ -258,6 +271,8 @@ describe("checkout → first charge → webhooks → cancel (real program)", () 
       initAuthorityInSameTx: true,
     });
     const now = Math.floor(Date.now() / 1000) + 1000;
+    const merchantBeforeFail = await tokenBalance(merchantAta);
+    const feeBeforeFail = await tokenBalance(feeAta);
     const res = await confirmCheckoutSubscription(plan.id, poorSubscriber.address, { now });
     expect(res.created).toBe(true);
     expect(res.charge?.status).toBe("failed");
@@ -269,9 +284,9 @@ describe("checkout → first charge → webhooks → cancel (real program)", () 
     expect(sub?.dunning_attempts).toBe(1);
     expect(Number(sub?.next_charge_ts)).toBe(now + DUNNING_RETRY_1_SECS);
     expect(sub?.total_paid).toBe("0");
-    // Nobody received anything.
-    expect(await tokenBalance(merchantAta)).toBe(MERCHANT_SHARE);
-    expect(await tokenBalance(feeAta)).toBe(FEE);
+    // Nobody received anything from the failed attempt.
+    expect(await tokenBalance(merchantAta)).toBe(merchantBeforeFail);
+    expect(await tokenBalance(feeAta)).toBe(feeBeforeFail);
     // payment.failed webhook delivered.
     const failed = captured.find((c) => c.event === "payment.failed");
     expect(failed).toBeTruthy();

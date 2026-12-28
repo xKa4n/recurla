@@ -41,11 +41,12 @@ import {
   getCreateAssociatedTokenIdempotentInstructionAsync,
   TOKEN_PROGRAM_ADDRESS,
 } from "@solana-program/token";
-import { sleep } from "@recurla/shared";
+import { withRpcRetry, sleep } from "@/lib/solana/retry";
 
 export const RPC_URL = process.env.SOLANA_RPC_URL || process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "http://127.0.0.1:8899";
 export const rpc = createSolanaRpc(RPC_URL);
 export const web3Conn = new Connection(RPC_URL, "confirmed");
+const REMOTE_RPC = !/127\.0\.0\.1|localhost/.test(RPC_URL);
 
 export interface TestKey {
   signer: KeyPairSigner;
@@ -83,17 +84,17 @@ export async function airdrop(addr: string, sol = 5): Promise<void> {
 export async function confirmSig(sig: string, timeoutMs = 60_000): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    const res = await rpc.getSignatureStatuses([sig as never], { searchTransactionHistory: true }).send();
+    const res = await withRpcRetry(() => rpc.getSignatureStatuses([sig as never], { searchTransactionHistory: true }).send());
     const st = res.value[0];
     if (st?.err) throw new Error(`Transaction ${sig} failed: ${JSON.stringify(st.err)}`);
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return;
-    await sleep(400);
+    await sleep(REMOTE_RPC ? 900 : 400);
   }
   throw new Error(`Confirmation timeout for ${sig}`);
 }
 
 export async function sendIxs(payer: KeyPairSigner, ixs: Instruction[]): Promise<string> {
-  const { value: latestBlockhash } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();
+  const { value: latestBlockhash } = await withRpcRetry(() => rpc.getLatestBlockhash({ commitment: "confirmed" }).send());
   const message = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(payer, m),
@@ -102,7 +103,8 @@ export async function sendIxs(payer: KeyPairSigner, ixs: Instruction[]): Promise
   );
   const signed = await signTransactionMessageWithSigners(message);
   const sig = getSignatureFromTransaction(signed);
-  await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", skipPreflight: false }).send();
+  const wire = getBase64EncodedWireTransaction(signed);
+  await withRpcRetry(() => rpc.sendTransaction(wire, { encoding: "base64", skipPreflight: false }).send());
   await confirmSig(sig);
   return sig;
 }
@@ -132,7 +134,7 @@ export async function mintTestTokens(authority: TestKey, mint: string, owner: st
 }
 
 export async function tokenBalance(ata: string): Promise<bigint> {
-  const res = await rpc.getTokenAccountBalance(address(ata)).send();
+  const res = await withRpcRetry(() => rpc.getTokenAccountBalance(address(ata)).send());
   return BigInt(res.value.amount);
 }
 
@@ -181,7 +183,7 @@ export interface SubscribeArgs {
 /** Mirrors the browser checkout flow: optional init authority + subscribe in one tx. */
 export async function subscribeOnChain(args: SubscribeArgs) {
   const { subscriber, payer, planPda, merchantWallet, mint, planId } = args;
-  const planAcc = await fetchMaybePlan(rpc, address(planPda));
+  const planAcc = await withRpcRetry(() => fetchMaybePlan(rpc, address(planPda)));
   if (!planAcc.exists) throw new Error("Plan account not found");
   const createdAt = BigInt(planAcc.data.data.terms.createdAt);
   const [userAta] = await findAssociatedTokenPda({
@@ -192,7 +194,11 @@ export async function subscribeOnChain(args: SubscribeArgs) {
   const [authPda] = await findSubscriptionAuthorityPda({ user: subscriber.signer.address, tokenMint: address(mint) });
   const ixs: Instruction[] = [];
   let initId: bigint;
-  if (args.initAuthorityInSameTx) {
+  // Reuse an existing SubscriptionAuthority (devnet reruns); only initialise it
+  // in the same transaction when it does not exist yet.
+  const authAcc = await withRpcRetry(() => fetchMaybeSubscriptionAuthority(rpc, authPda));
+  if (!authAcc.exists) {
+    if (!args.initAuthorityInSameTx) throw new Error("Subscription authority not initialized — pass initAuthorityInSameTx");
     ixs.push(
       await getCreateAssociatedTokenIdempotentInstructionAsync({
         payer,
@@ -212,8 +218,6 @@ export async function subscribeOnChain(args: SubscribeArgs) {
     );
     initId = UNKNOWN_INIT_ID;
   } else {
-    const authAcc = await fetchMaybeSubscriptionAuthority(rpc, authPda);
-    if (!authAcc.exists) throw new Error("Subscription authority not initialized");
     initId = BigInt(authAcc.data.initId);
   }
   ixs.push(
@@ -255,5 +259,5 @@ export async function revokeOnChain(subscriber: KeyPairSigner, planPda: string, 
 }
 
 export async function readSubscription(pda: string) {
-  return fetchMaybeSubscriptionDelegation(rpc, address(pda));
+  return withRpcRetry(() => fetchMaybeSubscriptionDelegation(rpc, address(pda)));
 }

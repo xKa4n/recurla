@@ -23,6 +23,7 @@ import {
 } from "@solana-program/token";
 import { computeSplitForPull, sleep } from "@recurla/shared";
 import { getRelayerSigner, getRpc } from "./relayer";
+import { withRpcRetry } from "./retry";
 
 export interface PlanState {
   exists: boolean;
@@ -52,7 +53,7 @@ export interface SubscriptionState {
 
 export async function fetchPlanState(planPda: string): Promise<PlanState> {
   const rpc = getRpc();
-  const acc = await fetchMaybePlan(rpc, address(planPda));
+  const acc = await withRpcRetry(() => fetchMaybePlan(rpc, address(planPda)));
   if (!acc.exists) return { exists: false };
   const plan = acc.data;
   const d = plan.data;
@@ -73,7 +74,7 @@ export async function fetchPlanState(planPda: string): Promise<PlanState> {
 
 export async function fetchSubscriptionState(subscriptionPda: string): Promise<SubscriptionState> {
   const rpc = getRpc();
-  const acc = await fetchMaybeSubscriptionDelegation(rpc, address(subscriptionPda));
+  const acc = await withRpcRetry(() => fetchMaybeSubscriptionDelegation(rpc, address(subscriptionPda)));
   if (!acc.exists) return { exists: false };
   const d = acc.data;
   return {
@@ -91,7 +92,7 @@ export async function fetchSubscriptionState(subscriptionPda: string): Promise<S
 
 export async function accountExists(addr: string): Promise<boolean> {
   const rpc = getRpc();
-  const res = await rpc.getAccountInfo(address(addr), { encoding: "base64" }).send();
+  const res = await withRpcRetry(() => rpc.getAccountInfo(address(addr), { encoding: "base64" }).send());
   return res.value !== null;
 }
 
@@ -99,7 +100,7 @@ export async function fetchAuthorityState(wallet: string, mint: string): Promise
   const rpc = getRpc();
   const { subscriptionAuthorityPdaOf } = await import("./core");
   const pda = await subscriptionAuthorityPdaOf(wallet, mint);
-  const acc = await fetchMaybeSubscriptionAuthority(rpc, pda);
+  const acc = await withRpcRetry(() => fetchMaybeSubscriptionAuthority(rpc, pda));
   if (!acc.exists) return { exists: false, initId: null };
   return { exists: true, initId: Number(acc.data.initId) };
 }
@@ -252,7 +253,7 @@ export async function sendSplitCharge(input: SplitChargeInput): Promise<ChargeRe
 
   let sig: string;
   try {
-    const { value: latestBlockhash } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();
+    const { value: latestBlockhash } = await withRpcRetry(() => rpc.getLatestBlockhash({ commitment: "confirmed" }).send());
     const message = pipe(
       createTransactionMessage({ version: 0 }),
       (m) => setTransactionMessageFeePayerSigner(relayer, m),
@@ -262,9 +263,20 @@ export async function sendSplitCharge(input: SplitChargeInput): Promise<ChargeRe
     const signed = await signTransactionMessageWithSigners(message);
     sig = getSignatureFromTransaction(signed);
     const wire = getBase64EncodedWireTransaction(signed);
-    await rpc
-      .sendTransaction(wire, { encoding: "base64", skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 2n })
-      .send();
+    // Broadcasts are idempotent (same signed bytes), so retrying on 429 is safe.
+    const blockhash = latestBlockhash.blockhash;
+    await withRpcRetry(async () => {
+      try {
+        await rpc
+          .sendTransaction(wire, { encoding: "base64", skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 2n })
+          .send();
+      } catch (err) {
+        // If a previous attempt actually landed, treat "already processed" as success.
+        if (/already been processed|AlreadyProcessed/i.test(String(err))) return;
+        void blockhash;
+        throw err;
+      }
+    });
   } catch (e) {
     const c = classifyChargeError(e);
     return { ok: false, failureKind: c.kind, error: c.message };

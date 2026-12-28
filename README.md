@@ -139,41 +139,50 @@ It drives the full journey and saves screenshots to `~/.cache/recurla/shots`: wa
 
 ## Running on real devnet
 
-The public devnet RPC faucet is closed, so you need devnet SOL from a web faucet (<https://faucet.solana.com>) for three wallets.
+> **Status: verified on devnet.** The whole flow below was executed against `https://api.devnet.solana.com` with the native program: the UI E2E created a plan on devnet, a subscriber signed one transaction, the relayer pulled the first payment on devnet (on-chain balances: merchant `+9.901`, fee wallet `+0.099` test USDC, subscriber `−10`), and the subscriber canceled on-chain. `npm run test:chain` passed 12/12 against devnet.
+>
+> Note: the demo uses a **test USDC mint** whose mint authority is the relayer (so the subscriber can be funded), not Circle's devnet USDC. Everything else (program, fee split, cancellation) is identical. For production/mainnet set `NEXT_PUBLIC_USDC_MINT` to Circle's USDC.
 
-1. `cd apps/web && npx tsx scripts/gen-keys.ts --force` → writes fresh keys to `.demo-keys.json` and a local-validator `.env.local`.
-2. Edit `apps/web/.env.local`:
-   ```env
-   NEXT_PUBLIC_SOLANA_RPC_URL=https://api.devnet.solana.com   # or your Helius/QuickNode devnet URL
-   SOLANA_RPC_URL=https://api.devnet.solana.com
-   NEXT_PUBLIC_USDC_MINT=<your test mint>      # see step 3
-   NEXT_PUBLIC_USDT_MINT=<your test mint>
-   ```
-3. Fund these addresses with devnet SOL (1–2 SOL each is plenty): `relayer`, `merchant`, `subscriber` from `.demo-keys.json`.
-4. Create a devnet test mint (mint authority = relayer) and seed:
-   ```bash
-   SEED_CREATE_MINT=1 npx tsx scripts/seed.ts
-   ```
-   The seed creates the mint, mints test tokens to the subscriber, and publishes both plans **on devnet through the real program**. Put the printed mint address into `NEXT_PUBLIC_USDC_MINT` / `NEXT_PUBLIC_USDT_MINT` (the seed writes the mint key into `.demo-keys.json`; the address is `usdcMint.address`), then re-run `SEED_CREATE_MINT=1 npx tsx scripts/seed.ts` (idempotent) if you changed the env after starting the app.
-5. `npm run dev` and `npm run worker`.
-
-Prefer real Circle devnet USDC instead of a test mint? Leave `NEXT_PUBLIC_USDC_MINT` at the default (`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`), fund the subscriber wallet with devnet USDC from a faucet, and create the plan normally in the dashboard (skip `SEED_CREATE_MINT`).
-
-### Real devnet test run
-
-The test suite reads keys from env when present, otherwise it generates wallets and airdrops locally:
+The public devnet RPC faucet is closed; you get devnet SOL from the web faucet (<https://faucet.solana.com>, GitHub sign-in required, 5 SOL per request — **one address is enough**).
 
 ```bash
 cd apps/web
-E2E_RELAYER_SECRET=<base58> E2E_MERCHANT_SECRET=<base58> E2E_FEE_SECRET=<base58> \
-E2E_SUBSCRIBER_SECRET=<base58> E2E_SUBSCRIBER2_SECRET=<base58> E2E_MINT=<mint you control, relayer = mint authority> \
-SOLANA_RPC_URL=https://api.devnet.solana.com \
-npx vitest run tests/chain tests/integration/checkout.test.ts --testTimeout=300000
+npx tsx scripts/gen-keys.ts                 # demo wallets + test mint key + .env.local (local-validator defaults)
+
+# point .env.local at devnet (the mint address is already in the file)
+sed -i 's#http://127.0.0.1:8899#https://api.devnet.solana.com#g' .env.local
+
+# 1) faucet: request 5 SOL for the relayer address printed by gen-keys.ts (api.devnet.solana.com)
+# 2) spread a little SOL to the other demo wallets (merchant 0.5, subscriber 0.5, fee 0.05)
+npx tsx scripts/fund.ts
+
+# 3) create the test mint on devnet, mint 1000 test USDC to the subscriber, publish both plans on-chain
+SEED_CREATE_MINT=1 npx tsx scripts/seed.ts
+
+# 4) run the app (PORT=3005 if 3000 is busy — set NEXT_PUBLIC_APP_URL accordingly) and the worker
+PORT=3005 npm run dev
+npm run worker
 ```
 
-> **Status of the devnet run in this build environment:** no devnet SOL could be obtained from this machine. The public RPC faucet returns `410 Gone`; `faucet.solana.com` now requires a GitHub sign-in for every airdrop (the browser profile used here is not signed in to GitHub); the official proof-of-work faucet network (`devnet-pow`) is drained (all faucets hold ~0 SOL). All chain tests were therefore executed against a **local validator running the real program binaries cloned from devnet** (`De1eg…avR44`, SPL Token, Token-2022, ATA) — same program, same instruction encoding, same runtime, free SOL. **To finish the devnet run:** sign in to GitHub at <https://faucet.solana.com>, request 5 SOL for the relayer address, and re-run the steps above; nothing in the code differs between local and devnet (only env vars).
+The seed creates the mint `usdcMint.address` from `.demo-keys.json`, mints test tokens and publishes the plans **on devnet through the native program**. Put that mint address into `NEXT_PUBLIC_USDC_MINT` / `NEXT_PUBLIC_USDT_MINT` (already written by `gen-keys.ts`).
 
----
+Prefer real Circle devnet USDC instead of a test mint? Leave `NEXT_PUBLIC_USDC_MINT` at the default (`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`), fund the subscriber wallet with devnet USDC from a faucet, and create plans in the dashboard (no `SEED_CREATE_MINT`).
+
+Public devnet RPC throttles bursts (HTTP 429). The relayer (`lib/solana/retry.ts`), browser transactions (`lib/wallet-tx.ts`, HTTP polling) and the test helpers retry with backoff, so it works — but use a dedicated Helius/QuickNode devnet RPC for anything heavier.
+
+### Real devnet test run
+
+```bash
+cd apps/web
+# creates (once) e2eMerchant / e2eFee / e2eSubscriber / e2eSubscriber2 wallets, funds them from the relayer
+# and prints the env vars for the devnet run (SOLANA_RPC_URL, E2E_*_SECRET, E2E_MINT)
+npx tsx scripts/e2e-keys.ts > /tmp/recurla-devnet-env.sh
+set -a && . /tmp/recurla-devnet-env.sh >/dev/null 2>&1; set +a
+npx vitest run tests/chain tests/integration/checkout.test.ts --testTimeout=300000      # 12 tests on devnet
+BASE_URL=http://localhost:3005 npx tsx scripts/browser-e2e.ts                          # UI flow on devnet
+```
+
+Without the `E2E_*` env vars the same tests generate fresh wallets, airdrop local SOL and run against the local validator instead. Local validator = the real program binaries cloned from devnet (`De1eg…avR44`, SPL Token, Token-2022, ATA); `scripts/local-validator.sh` handles it.
 
 ## Tests
 
@@ -188,7 +197,7 @@ npm run test:chain          # real-program chain + checkout tests only
 |---|---|
 | `tests/unit/core.test.ts` | fee split (10 USDC → 9.901 / 0.099, floor rounding, parts sum to gross), partial pulls, intervals, amount parsing/formatting, SIWS message, webhook HMAC (valid/tampered/stale), error classification, schema copy matches `.sql` |
 | `tests/chain/program.test.ts` | real program: `create_plan` → `init_subscription_authority` + `subscribe` in one tx → Recurla split charge → on-chain balances exactly 9.901 / 0.099, second charge in the same period rejected by the program, insufficient balance fails cleanly with no funds moved, `cancel_subscription` sets expiry to period end |
-| `tests/integration/checkout.test.ts` | backend libraries end-to-end on the real program + embedded Postgres: merchant, plan prepare/confirm (terms verified on-chain), checkout confirm → first payment → DB + balances, idempotent confirm, insufficient balance → `payment.failed` + 24h retry, webhooks delivered to a real HTTP listener and signature verified, portal cancel on-chain + mirror, merchant cancel, dashboard numbers |
+| `tests/integration/checkout.test.ts` | backend libraries end-to-end on the real program (**local validator or devnet**) + embedded Postgres: merchant, plan prepare/confirm (terms verified on-chain), checkout confirm → first payment → DB + balances, idempotent confirm, insufficient balance → `payment.failed` + 24h retry, webhooks delivered to a real HTTP listener and signature verified, portal cancel on-chain + mirror, merchant cancel, dashboard numbers |
 | `tests/integration/dunning.test.ts` | billing engine with time travel (chain boundary mocked): failure #1 → 24h, #2 → 72h, #3 → `past_due` (+ webhook + e-mail), further retries, success after past due → `active`, already-collected skip, partial pull split, leases against concurrent workers, paused plan, on-chain cancel mirror, confirmation timeout → pending + retry, pending-charge reconciliation (dropped tx → failed + retry queued), multiple due subscriptions |
 | `tests/integration/api.test.ts` | every route handler via `NextRequest`: SIWS nonce/verify/replay/forgery, e-mail signup/login, wallet linking, me/onboarding, plan prepare/confirm/pause + validations, API keys hashed + `/api/v1`, checkout prepare/confirm/status, subscribers/payments/CSV, webhooks add/test/logs/toggle, worker-side and Helius reconciliation of a real tx's events (2 transfer events), cron auth, QR, portal session/list/cancel, account deletion |
 

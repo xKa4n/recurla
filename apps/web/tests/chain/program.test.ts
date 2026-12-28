@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   airdrop,
   base58Secret,
+  keyFromSecret,
   cancelOnChain,
   createPlanOnChain,
   createTestMint,
@@ -26,6 +27,13 @@ import { address } from "@solana/kit";
 
 const LOCAL = !/devnet|mainnet/.test(RPC_URL);
 
+async function pickKey(secretEnv: string, sol: number): Promise<TestKey> {
+  if (process.env[secretEnv]) return keyFromSecret(process.env[secretEnv]!);
+  const k = await newKey();
+  if (LOCAL) await airdrop(k.address, sol);
+  return k;
+}
+
 let relayer: TestKey;
 let merchant: TestKey;
 let feeWallet: TestKey;
@@ -39,22 +47,17 @@ let feeAta: string;
 let subscriberAta: string;
 
 const AMOUNT = 10_000_000n; // 10 USDC
+// Unique per run so the test can be repeated against the same devnet wallets.
+const PLAN_ID = BigInt(Date.now());
 const MERCHANT_SHARE = 9_901_000n; // 99.01%
 const FEE = 99_000n; // 0.99%
 
 beforeAll(async () => {
-  relayer = await newKey();
-  merchant = await newKey();
-  feeWallet = await newKey();
-  subscriber = await newKey();
-  poorSubscriber = await newKey();
-
-  if (LOCAL) {
-    await airdrop(relayer.address, 20);
-    await airdrop(merchant.address, 5);
-    await airdrop(subscriber.address, 5);
-    await airdrop(poorSubscriber.address, 5);
-  }
+  relayer = await pickKey("E2E_RELAYER_SECRET", 20);
+  merchant = await pickKey("E2E_MERCHANT_SECRET", 5);
+  feeWallet = await pickKey("E2E_FEE_SECRET", 1);
+  subscriber = await pickKey("E2E_SUBSCRIBER_SECRET", 5);
+  poorSubscriber = await pickKey("E2E_SUBSCRIBER2_SECRET", 5);
 
   process.env.SOLANA_RPC_URL = RPC_URL;
   process.env.RELAYER_SECRET_KEY = base58Secret(relayer);
@@ -69,7 +72,7 @@ beforeAll(async () => {
     relayer: relayer.signer,
     feeWallet: feeWallet.address,
     mint,
-    planId: 1n,
+    planId: PLAN_ID,
     amount: AMOUNT,
     periodHours: 720n,
   });
@@ -81,7 +84,7 @@ beforeAll(async () => {
     planPda,
     merchantWallet: merchant.address,
     mint,
-    planId: 1n,
+    planId: PLAN_ID,
     amount: AMOUNT,
     periodHours: 720n,
     initAuthorityInSameTx: true, // fresh wallet: ATA + SubscriptionAuthority + Subscribe in one tx
@@ -151,7 +154,7 @@ describe("Solana Subscriptions program — Recurla split charge", () => {
       planPda,
       merchantWallet: merchant.address,
       mint,
-      planId: 1n,
+      planId: PLAN_ID,
       amount: AMOUNT,
       periodHours: 720n,
       initAuthorityInSameTx: true,

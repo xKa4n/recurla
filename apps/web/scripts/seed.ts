@@ -95,10 +95,11 @@ async function sendKitIxs(payer: KeyPairSigner, ixs: Awaited<ReturnType<typeof g
 
 async function main() {
   console.log(`RPC: ${RPC} (${LOCAL ? "local validator" : "remote cluster"})`);
-  await ensureSol(relayerKp, 30, "relayer");
-  await ensureSol(merchantKp, 3, "merchant");
-  await ensureSol(subscriberKp, 3, "subscriber");
-  await ensureSol(feeKp, 0.2, "feeWallet");
+  // Local validator: generous thresholds (free airdrop). Remote devnet: only what is really needed.
+  await ensureSol(relayerKp, LOCAL ? 30 : 1, "relayer");
+  await ensureSol(merchantKp, LOCAL ? 3 : 0.15, "merchant");
+  await ensureSol(subscriberKp, LOCAL ? 3 : 0.15, "subscriber");
+  await ensureSol(feeKp, LOCAL ? 0.2 : 0.02, "feeWallet");
 
   // 1) Demo mint
   const mintInfo = await conn.getAccountInfo(mintKp.publicKey);
