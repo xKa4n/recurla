@@ -133,7 +133,7 @@ export default function SettingsPage() {
               <input id="set-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="billing@yourcompany.com" />
               <p className="mt-1.5 text-[12px] text-faint">Used for past-due alerts. Subscriber receipts are sent through your own webhooks.</p>
             </div>
-            <label className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-subtle bg-[#0e1117] p-3.5">
+            <label className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-subtle bg-well p-3.5">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#14F195]" checked={notifyEmail} onChange={(e) => setNotifyEmail(e.target.checked)} />
               <span>
                 <span className="flex items-center gap-1.5 text-[13.5px] font-medium text-ink"><BellRing size={14} /> E-mail me when a subscription becomes past due</span>
@@ -182,7 +182,7 @@ export default function SettingsPage() {
             </div>
           </div>
           {merchant.wallet ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-subtle bg-[#0e1117] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-subtle bg-well p-4">
               <div>
                 <div className="text-[12px] text-faint">Linked wallet</div>
                 <div className="mt-1.5"><AddressPill address={merchant.wallet} chars={6} /></div>
@@ -212,7 +212,7 @@ export default function SettingsPage() {
               ["Platform fee wallet", config?.feeWallet ?? "—"],
               ["Charges relayer (puller)", config?.relayer ?? "—"],
             ].map(([k, v]) => (
-              <div key={k} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-subtle bg-[#0e1117] px-3.5 py-2.5">
+              <div key={k} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-subtle bg-well px-3.5 py-2.5">
                 <dt className="text-muted">{k}</dt>
                 <dd className="mono max-w-full truncate text-[12.5px] text-ink" title={v}>{v}</dd>
               </div>

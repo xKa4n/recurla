@@ -267,7 +267,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
 
           {plan.description ? <p className="mt-4 text-[14px] leading-relaxed text-muted">{plan.description}</p> : null}
 
-          <div className="mt-5 rounded-[12px] border border-subtle bg-[#0d1017] p-5">
+          <div className="mt-5 rounded-[12px] border border-subtle bg-well p-5">
             <div className="eyebrow">You pay</div>
             <div className="mt-2 flex flex-wrap items-baseline gap-2">
               <span className="tabular mono text-[36px] leading-none font-semibold tracking-[-0.03em] text-ink">{amountDisplay}</span>
@@ -275,7 +275,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
               <span className="text-[13px] text-faint">every {period}</span>
             </div>
             {plan.trialSecs > 0 ? (
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 text-[12.5px] font-medium text-[#c4a1ff]">
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 text-[12.5px] font-medium text-accent">
                 <Sparkles size={13} /> {Math.round(plan.trialSecs / 86400)}-day free trial · first charge after the trial
               </div>
             ) : null}
@@ -296,7 +296,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
 
           {!connected ? (
             <div className="mt-6">
-              <ConnectWalletButton className="btn-primary w-full !py-3.5 !text-[15px]" />
+              <ConnectWalletButton variant="primary" className="w-full !py-3.5 !text-[15px]" />
               <p className="mt-3 text-center text-[12.5px] text-faint">Phantom, Solflare, Backpack, MetaMask (Solana) and other Solana wallets.</p>
             </div>
           ) : phase === "idle" && !busy ? (
@@ -336,7 +336,7 @@ export function CheckoutClient({ plan }: { plan: CheckoutPlan }) {
           ) : null}
 
           {busy ? (
-            <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-subtle bg-[#0d1017] p-5">
+            <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-subtle bg-well p-5">
               {[
                 ["preparing", "Preparing your subscription…"],
                 ["signing", "Waiting for your wallet signature…"],
@@ -393,11 +393,11 @@ function SuccessView({
         {plan.name} · {plan.merchantName}
       </p>
 
-      <div className="mt-5 rounded-[12px] border border-subtle bg-[#0d1017] p-4 text-left">
+      <div className="mt-5 rounded-[12px] border border-subtle bg-well p-4 text-left">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13px] text-muted">{isFirstPayment ? "First payment" : "Latest payment"}</span>
           {trial && !payment ? (
-            <span className="badge border-accent/40 bg-accent/15 text-[#c4a1ff]">Free trial</span>
+            <span className="badge border-accent/40 bg-accent/15 text-accent">Free trial</span>
           ) : succeeded ? (
             <span className="badge border-success/30 bg-success/10 text-success">Paid</span>
           ) : failed ? (
@@ -445,13 +445,12 @@ function SuccessView({
 function Shell({ plan, children }: { plan: CheckoutPlan; children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[360px]" />
       <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5">
         <Link href="/" className="inline-flex items-center gap-2">
-          <LogoMark size={24} />
-          <span className="text-[18px] font-bold tracking-[-0.045em] text-ink">recurla</span>
+          <LogoMark size={25} />
+          <span className="text-[18.5px] font-bold tracking-[-0.045em] text-white [text-shadow:0_1px_8px_rgba(4,56,128,0.35)]">recurla</span>
         </Link>
-        <Link href="/portal" className="text-[13px] text-muted transition-colors hover:text-ink">Subscriber portal ↗</Link>
+        <Link href="/portal" className="aero-nav-link text-[13px] font-semibold">Subscriber portal ↗</Link>
       </header>
       <main className="relative z-10 flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:pt-12">
         <div className="w-full max-w-[480px] rounded-[18px] border border-subtle2 bg-surface p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] sm:p-7">{children}</div>

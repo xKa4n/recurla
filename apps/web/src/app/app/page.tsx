@@ -118,7 +118,7 @@ export default function DashboardPage() {
                 ["2", "Share the link", "Send recurla.com/pay/… to your customers or embed the SDK button."],
                 ["3", "Get paid every period", "99.01% goes to your wallet automatically, 0.99% is our fee."],
               ].map(([n, t, d]) => (
-                <div key={n} className="rounded-[14px] border border-subtle bg-[#0e1117] p-4">
+                <div key={n} className="rounded-[14px] border border-subtle bg-well p-4">
                   <div className="mono text-[12px] font-semibold text-accent2">0{n}</div>
                   <div className="mt-2 text-[14px] font-semibold text-ink">{t}</div>
                   <div className="mt-1 text-[12.5px] leading-relaxed text-muted">{d}</div>
@@ -165,21 +165,21 @@ export default function DashboardPage() {
               <h2 className="text-[16px] font-semibold text-ink">Lifetime</h2>
               <p className="mt-0.5 text-[12.5px] text-faint">All successful charges since you joined.</p>
               <div className="mt-5 space-y-4">
-                <div className="rounded-[14px] border border-subtle bg-[#0e1117] p-4">
+                <div className="rounded-[14px] border border-subtle bg-well p-4">
                   <div className="text-[12px] text-faint">Total volume</div>
                   <div className="mono mt-1 text-[24px] font-bold text-ink">{formatAmount(stats.totalVolume)} <span className="text-[13px] font-semibold text-muted">{currency}</span></div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-[14px] border border-subtle bg-[#0e1117] p-4">
+                  <div className="rounded-[14px] border border-subtle bg-well p-4">
                     <div className="text-[12px] text-faint">Merchant share</div>
                     <div className="mono mt-1 text-[16px] font-semibold text-success">{formatAmount((BigInt(stats.totalVolume) - BigInt(stats.totalFees)).toString())}</div>
                   </div>
-                  <div className="rounded-[14px] border border-subtle bg-[#0e1117] p-4">
+                  <div className="rounded-[14px] border border-subtle bg-well p-4">
                     <div className="text-[12px] text-faint">Platform fees</div>
-                    <div className="mono mt-1 text-[16px] font-semibold text-[#c4a1ff]">{formatAmount(stats.totalFees)}</div>
+                    <div className="mono mt-1 text-[16px] font-semibold text-accent">{formatAmount(stats.totalFees)}</div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between rounded-[14px] border border-subtle bg-[#0e1117] p-4">
+                <div className="flex items-center justify-between rounded-[14px] border border-subtle bg-well p-4">
                   <div>
                     <div className="text-[12px] text-faint">Subscribers (all time)</div>
                     <div className="mono mt-1 text-[16px] font-semibold text-ink">{stats.totalSubscribers}</div>

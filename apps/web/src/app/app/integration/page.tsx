@@ -46,7 +46,7 @@ interface WebhookLog {
 
 function CodeBlock({ title, code }: { title: string; code: string }) {
   return (
-    <div className="overflow-hidden rounded-[12px] border border-subtle bg-[#0e1117]">
+    <div className="overflow-hidden rounded-[12px] border border-subtle bg-well">
       <div className="flex items-center justify-between border-b border-subtle px-4 py-2">
         <span className="mono text-[11.5px] text-faint">{title}</span>
         <CopyButton value={code} label="Copy" />
@@ -240,7 +240,7 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
                 </select>
                 {plan ? (
                   <>
-                    <div className="mono mt-3 flex items-center gap-2 rounded-[12px] border border-subtle bg-[#0e1117] py-2.5 pr-2 pl-4">
+                    <div className="mono mt-3 flex items-center gap-2 rounded-[12px] border border-subtle bg-well py-2.5 pr-2 pl-4">
                       <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{plan.checkoutUrl}</span>
                       <CopyButton value={plan.checkoutUrl} label="Copy link" />
                     </div>
@@ -253,9 +253,9 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
                 ) : null}
               </div>
               {plan ? (
-                <div className="flex flex-col items-center justify-center rounded-[14px] border border-subtle bg-[#0e1117] p-4">
+                <div className="flex flex-col items-center justify-center rounded-[14px] border border-subtle bg-well p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/api/qr?data=${encodeURIComponent(plan.checkoutUrl)}`} alt="Checkout QR code" width={168} height={168} className="h-[168px] w-[168px] rounded-[10px] bg-[#EDF0F7] p-2" />
+                  <img src={`/api/qr?data=${encodeURIComponent(plan.checkoutUrl)}`} alt="Checkout QR code" width={168} height={168} className="h-[168px] w-[168px] rounded-[10px] bg-white p-2" />
                   <div className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-faint"><QrCode size={13} /> Scan to open checkout</div>
                 </div>
               ) : null}
@@ -294,7 +294,7 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
           {freshKey ? (
             <div className="mb-4 rounded-[12px] border border-success/35 bg-success/10 p-4">
               <div className="flex items-center gap-2 text-[13px] font-semibold text-success"><Check size={15} /> Copy your new API key now — it will not be shown again</div>
-              <div className="mono mt-2 flex items-center gap-2 rounded-[10px] border border-subtle bg-[#0e1117] py-2 pr-2 pl-3 text-[12.5px] text-ink">
+              <div className="mono mt-2 flex items-center gap-2 rounded-[10px] border border-subtle bg-well py-2 pr-2 pl-3 text-[12.5px] text-ink">
                 <span className="min-w-0 flex-1 break-all">{freshKey}</span>
                 <CopyButton value={freshKey} label="Copy" />
               </div>
@@ -302,11 +302,11 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
             </div>
           ) : null}
           {keys.length === 0 ? (
-            <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-4 text-[13px] text-faint">No API keys yet.</div>
+            <div className="rounded-[12px] border border-subtle bg-well p-4 text-[13px] text-faint">No API keys yet.</div>
           ) : (
             <div className="overflow-hidden rounded-[12px] border border-subtle">
               {keys.map((k) => (
-                <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle/70 bg-[#0e1117] px-4 py-3 last:border-b-0">
+                <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle/70 bg-well px-4 py-3 last:border-b-0">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[13.5px] font-medium text-ink">{k.name}</span>
@@ -337,7 +337,7 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
 
           <div className="mb-4 flex flex-wrap gap-1.5">
             {WEBHOOK_EVENTS.map((ev) => (
-              <span key={ev} className="mono rounded-full border border-subtle bg-[#0e1117] px-2.5 py-1 text-[11.5px] text-muted">{ev}</span>
+              <span key={ev} className="mono rounded-full border border-subtle bg-well px-2.5 py-1 text-[11.5px] text-muted">{ev}</span>
             ))}
           </div>
 
@@ -347,11 +347,11 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
           </form>
 
           {hooks.length === 0 ? (
-            <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-4 text-[13px] text-faint">No endpoints yet. Add one above to receive <span className="mono">payment.succeeded</span> and friends.</div>
+            <div className="rounded-[12px] border border-subtle bg-well p-4 text-[13px] text-faint">No endpoints yet. Add one above to receive <span className="mono">payment.succeeded</span> and friends.</div>
           ) : (
             <div className="flex flex-col gap-3">
               {hooks.map((h) => (
-                <div key={h.id} className="rounded-[12px] border border-subtle bg-[#0e1117] p-4">
+                <div key={h.id} className="rounded-[12px] border border-subtle bg-well p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className={cn("h-2 w-2 shrink-0 rounded-full", h.active ? "bg-success" : "bg-faint")} />
@@ -384,7 +384,7 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
           <div className="mt-5">
             <h3 className="mb-2.5 text-[14px] font-semibold text-ink">Recent deliveries</h3>
             {logs.length === 0 ? (
-              <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-4 text-[13px] text-faint">No deliveries yet.</div>
+              <div className="rounded-[12px] border border-subtle bg-well p-4 text-[13px] text-faint">No deliveries yet.</div>
             ) : (
               <div className="overflow-x-auto rounded-[12px] border border-subtle">
                 <table className="table-base min-w-[520px]">
@@ -393,7 +393,7 @@ app.post("/webhooks/recurla", express.raw({ type: "application/json" }), (req, r
                   </thead>
                   <tbody>
                     {logs.slice(0, 15).map((l) => (
-                      <tr key={l.id} className="bg-[#0e1117]">
+                      <tr key={l.id} className="bg-well">
                         <td className="whitespace-nowrap text-muted">{formatDate(l.createdAt, true)}</td>
                         <td className="mono text-[12.5px] text-ink">{l.event}</td>
                         <td>{l.ok ? <StatusBadge status="success" label="Delivered" /> : <StatusBadge status="failed" label="Failed" />}</td>

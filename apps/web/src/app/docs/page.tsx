@@ -4,7 +4,7 @@ import { Logo } from "@/components/ui";
 export const metadata = { title: "Docs" };
 
 function Code({ children }: { children: string }) {
-  return <pre className="mono scrollbar-thin overflow-x-auto rounded-[12px] border border-subtle bg-[#0e1117] p-4 text-[12.5px] leading-relaxed text-ink">{children}</pre>;
+  return <pre className="mono scrollbar-thin overflow-x-auto rounded-[12px] border border-subtle bg-well p-4 text-[12.5px] leading-relaxed text-ink">{children}</pre>;
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -31,7 +31,7 @@ const TOC = [
 export default function DocsPage() {
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-subtle/70 bg-canvas/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/45 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Logo />
           <div className="flex items-center gap-2">

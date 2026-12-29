@@ -275,7 +275,7 @@ export default function PlansPage() {
               </div>
               {p.trialSecs > 0 ? <div className="mt-1.5 text-[12px] text-accent2">Free trial: {daysLabel(p.trialSecs)}</div> : null}
 
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-[12px] border border-subtle bg-[#0e1117] p-3">
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-[12px] border border-subtle bg-well p-3">
                 <div>
                   <div className="text-[10.5px] font-semibold tracking-wide text-faint uppercase">Subscribers</div>
                   <div className="tabular mt-1 text-[15px] font-semibold text-ink">{p.activeSubscribers}</div>
@@ -290,7 +290,7 @@ export default function PlansPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center gap-1 rounded-[10px] border border-subtle bg-[#0e1117] py-1.5 pr-1 pl-3">
+              <div className="mt-4 flex items-center gap-1 rounded-[10px] border border-subtle bg-well py-1.5 pr-1 pl-3">
                 <span className="mono min-w-0 flex-1 truncate text-[12px] text-muted">{p.checkoutUrl.replace(/^https?:\/\//, "")}</span>
                 <button className="rounded-[8px] p-1.5 text-muted transition-colors hover:bg-elevated hover:text-ink" onClick={() => void copy(p.checkoutUrl)} title="Copy checkout link"><Copy size={14} /></button>
                 <button className="rounded-[8px] p-1.5 text-muted transition-colors hover:bg-elevated hover:text-ink" onClick={() => setQrPlan(p)} title="Show QR code"><QrCode size={14} /></button>
@@ -357,14 +357,14 @@ export default function PlansPage() {
             <p className="mt-1.5 text-[12px] text-faint">Trials are managed off-chain: the first charge happens after the trial ends. Leave 0 for immediate billing.</p>
           </div>
           {preview && preview.base > 0n ? (
-            <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-4 text-[13px]">
+            <div className="rounded-[12px] border border-subtle bg-well p-4 text-[13px]">
               <div className="flex justify-between"><span className="text-muted">Subscriber pays</span><span className="mono font-semibold text-ink">{formatTokenAmount(preview.base, 6, { trim: true })} {token} / {INTERVALS[interval].short}</span></div>
               <div className="mt-1.5 flex justify-between"><span className="text-muted">You receive (99.01%)</span><span className="mono font-semibold text-success">{formatTokenAmount(preview.merchantAmount, 6, { trim: true })} {token}</span></div>
-              <div className="mt-1.5 flex justify-between"><span className="text-muted">Recurla fee (0.99%)</span><span className="mono font-semibold text-[#c4a1ff]">{formatTokenAmount(preview.fee, 6, { trim: true })} {token}</span></div>
+              <div className="mt-1.5 flex justify-between"><span className="text-muted">Recurla fee (0.99%)</span><span className="mono font-semibold text-accent">{formatTokenAmount(preview.fee, 6, { trim: true })} {token}</span></div>
             </div>
           ) : null}
           {merchant.wallet ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-subtle bg-[#0e1117] px-4 py-3 text-[12.5px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-subtle bg-well px-4 py-3 text-[12.5px]">
               <span className="text-muted">Payout wallet</span>
               <AddressPill address={merchant.payoutWallet || merchant.wallet} />
             </div>
@@ -423,11 +423,11 @@ export default function PlansPage() {
       <Modal open={qrPlan !== null} onClose={() => setQrPlan(null)} title="Checkout QR code" description={qrPlan?.name} width="max-w-sm">
         {qrPlan ? (
           <div className="flex flex-col items-center gap-4">
-            <div className="rounded-[16px] bg-[#EDF0F7] p-3">
+            <div className="rounded-[16px] bg-white p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/qr?data=${encodeURIComponent(qrPlan.checkoutUrl)}`} alt={`QR code for ${qrPlan.name}`} width={240} height={240} className="h-[240px] w-[240px] rounded-[8px]" />
             </div>
-            <div className="mono w-full truncate rounded-[10px] border border-subtle bg-[#0e1117] px-3 py-2 text-center text-[12.5px] text-muted">{qrPlan.checkoutUrl}</div>
+            <div className="mono w-full truncate rounded-[10px] border border-subtle bg-well px-3 py-2 text-center text-[12.5px] text-muted">{qrPlan.checkoutUrl}</div>
             <button className="btn-primary w-full" onClick={() => void copy(qrPlan.checkoutUrl)}><Copy size={15} /> Copy checkout link</button>
           </div>
         ) : null}

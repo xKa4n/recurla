@@ -47,34 +47,34 @@ export function RevenueChart({ data }: { data: SeriesPoint[] }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Revenue and new subscribers over the last 30 days">
         <defs>
           <linearGradient id="rev-line" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#9945FF" />
-            <stop offset="1" stopColor="#14F195" />
+            <stop offset="0" stopColor="#2B9BFF" />
+            <stop offset="1" stopColor="#12C98F" />
           </linearGradient>
           <linearGradient id="rev-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#9945FF" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#14F195" stopOpacity="0.02" />
+            <stop offset="0" stopColor="#2B9BFF" stopOpacity="0.26" />
+            <stop offset="1" stopColor="#12C98F" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         {geo.yTicks.map((t, i) => (
           <g key={i}>
-            <line x1={padL} x2={W - padR} y1={t.y} y2={t.y} stroke="#252C3B" strokeDasharray="3 5" strokeWidth="1" />
-            <text x={padL - 8} y={t.y + 4} textAnchor="end" fontSize="10.5" fill="#667085" fontFamily="var(--font-mono)">
+            <line x1={padL} x2={W - padR} y1={t.y} y2={t.y} stroke="rgba(11,45,90,0.14)" strokeDasharray="3 5" strokeWidth="1" />
+            <text x={padL - 8} y={t.y + 4} textAnchor="end" fontSize="10.5" fill="#5b7d9e" fontFamily="var(--font-mono)">
               {t.label}
             </text>
           </g>
         ))}
         {geo.bars.map((b) => (
-          <rect key={b.key} x={b.x} y={b.y} width={b.w} height={Math.max(b.h, 0)} rx={2} fill="#9945FF" opacity={0.28} />
+          <rect key={b.key} x={b.x} y={b.y} width={b.w} height={Math.max(b.h, 0)} rx={2} fill="#2B9BFF" opacity={0.22} />
         ))}
         <path d={geo.area} fill="url(#rev-area)" />
         <path d={geo.line} fill="none" stroke="url(#rev-line)" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
         {geo.dots.map((d) => (
-          <circle key={d.i} cx={d.x} cy={d.y} r={3.2} fill="#0B0D12" stroke="#14F195" strokeWidth="1.8">
+          <circle key={d.i} cx={d.x} cy={d.y} r={3.2} fill="#ffffff" stroke="#0e9468" strokeWidth="1.8">
             <title>{`${d.date}: ${shortNum(d.v / 1e6)}`}</title>
           </circle>
         ))}
         {geo.xLabels.map((l, i) => (
-          <text key={i} x={l.x} y={H - 8} textAnchor={i === 0 ? "start" : i === geo.xLabels.length - 1 ? "end" : "middle"} fontSize="10.5" fill="#667085" fontFamily="var(--font-mono)">
+          <text key={i} x={l.x} y={H - 8} textAnchor={i === 0 ? "start" : i === geo.xLabels.length - 1 ? "end" : "middle"} fontSize="10.5" fill="#5b7d9e" fontFamily="var(--font-mono)">
             {l.label}
           </text>
         ))}
@@ -84,7 +84,7 @@ export function RevenueChart({ data }: { data: SeriesPoint[] }) {
           <span className="h-2 w-2 rounded-full gradient-bg" /> Revenue (tokens/day)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-3 rounded-[2px] bg-accent/40" /> New subscribers
+          <span className="h-2 w-3 rounded-[2px] bg-accent/35" /> New subscribers
         </span>
       </div>
     </div>

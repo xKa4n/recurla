@@ -136,7 +136,7 @@ export default function PaymentsPage() {
         <div className="card p-4">
           <div className="text-[12px] text-faint">Volume · fees{hasFilters ? " (filtered)" : ""}</div>
           <div className="tabular mt-1 text-[15px] font-semibold text-ink">
-            <Amount amount={summary.volume} /> <span className="text-muted">·</span> <span className="mono text-[#c4a1ff]">{summary.fees ? <Amount amount={summary.fees} /> : "0.00"}</span>
+            <Amount amount={summary.volume} /> <span className="text-muted">·</span> <span className="mono text-accent">{summary.fees ? <Amount amount={summary.fees} /> : "0.00"}</span>
           </div>
         </div>
       </div>

@@ -57,11 +57,13 @@ function NavLinks({ pathname }: { pathname: string }) {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium transition-colors",
-              active ? "bg-elevated text-ink" : "text-muted hover:bg-elevated/60 hover:text-ink",
+              "flex items-center gap-2.5 rounded-[11px] px-3 py-2.5 text-[13.5px] font-semibold transition-colors",
+              active
+                ? "border border-white/50 bg-white/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_6px_14px_-8px_rgba(0,40,100,0.5)]"
+                : "border border-transparent text-white/80 hover:bg-white/15 hover:text-white",
             )}
           >
-            <item.icon size={16} className={active ? "text-ink" : "text-faint"} />
+            <item.icon size={16} className={active ? "text-white" : "text-white/75"} />
             {item.label}
           </Link>
         );
@@ -94,12 +96,11 @@ function Onboarding({ merchant, onDone }: { merchant: Merchant; onDone: (m: Merc
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-12">
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[420px]" />
       <div className="relative w-full max-w-lg">
         <div className="mb-6 flex justify-center"><Logo /></div>
-        <form onSubmit={submit} className="card p-7 sm:p-8">
-          <div className="text-[12.5px] font-semibold tracking-[0.2px] text-accent2 uppercase">One last step</div>
-          <h1 className="mt-2 text-[24px] font-bold tracking-[-0.4px] text-ink">Set up your business</h1>
+        <form onSubmit={submit} className="glass-panel p-7 sm:p-8">
+          <div className="eyebrow">One last step</div>
+          <h1 className="mt-2 text-[24px] font-semibold tracking-[-0.035em] text-ink">Set up your business</h1>
           <p className="mt-1.5 text-[14px] text-muted">This is what subscribers see on your checkout page.</p>
           <div className="mt-6 flex flex-col gap-4">
             <div>
@@ -172,20 +173,28 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MerchantContext.Provider value={merchant}>
       <div className="flex min-h-screen">
         {/* Sidebar (desktop) */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[236px] flex-col border-r border-subtle bg-[#0d1017] px-4 py-5 lg:flex">
-          <div className="px-2"><Logo href="/app" subtitle="Merchant" /></div>
-          <nav className="mt-7 flex flex-col gap-1">
+        <aside
+          className="fixed inset-y-0 left-0 z-30 hidden w-[236px] flex-col border-r border-white/45 px-4 py-5 backdrop-blur-2xl lg:flex"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(38,140,235,0.92) 0%, rgba(25,118,214,0.9) 45%, rgba(14,88,176,0.92) 100%)",
+            boxShadow: "inset -1px 0 0 rgba(255,255,255,0.25), 12px 0 40px -22px rgba(4,44,100,0.55)",
+          }}
+        >
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.35),transparent_70%)]" />
+          <div className="relative px-2"><Logo href="/app" subtitle="Merchant" tone="light" /></div>
+          <nav className="relative mt-7 flex flex-col gap-1">
             <NavLinks pathname={pathname} />
           </nav>
-          <div className="mt-auto flex flex-col gap-2 border-t border-subtle pt-4">
-            <div className="px-2 pb-1">
-              <div className="truncate text-[13.5px] font-semibold text-ink">{merchant.name}</div>
-              <div className="truncate text-[12px] text-faint">{merchant.email || (merchant.wallet ? `${merchant.wallet.slice(0, 6)}…${merchant.wallet.slice(-4)}` : "—")}</div>
+          <div className="relative mt-auto flex flex-col gap-1.5 border-t border-white/25 pt-4">
+            <div className="px-2 pb-1.5">
+              <div className="truncate text-[13.5px] font-semibold text-white">{merchant.name}</div>
+              <div className="truncate text-[12px] text-white/70">{merchant.email || (merchant.wallet ? `${merchant.wallet.slice(0, 6)}…${merchant.wallet.slice(-4)}` : "—")}</div>
             </div>
-            <Link href="/docs" target="_blank" className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-muted transition-colors hover:bg-elevated hover:text-ink">
+            <Link href="/docs" target="_blank" className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-white/80 transition-colors hover:bg-white/15 hover:text-white">
               <ExternalLink size={14} /> Docs
             </Link>
-            <button onClick={() => void logout()} className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-elevated hover:text-ink">
+            <button onClick={() => void logout()} className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[13px] text-white/80 transition-colors hover:bg-white/15 hover:text-white">
               <LogOut size={14} /> Sign out
             </button>
           </div>
@@ -193,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col lg:pl-[236px]">
           {/* Mobile top bar */}
-          <header className="sticky top-0 z-30 border-b border-subtle bg-canvas/85 backdrop-blur-xl lg:hidden">
+          <header className="sticky top-0 z-30 border-b border-white/60 bg-white/65 backdrop-blur-xl lg:hidden">
             <div className="flex items-center justify-between px-4 py-3">
               <Logo href="/app" />
               <div className="flex items-center gap-2">
@@ -205,7 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {NAV.map((item) => {
                 const active = item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
                 return (
-                  <Link key={item.href} href={item.href} className={cn("shrink-0 rounded-[10px] px-3 py-1.5 text-[13px] font-medium", active ? "bg-elevated text-ink" : "text-muted")}>
+                  <Link key={item.href} href={item.href} className={cn("shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold", active ? "border border-white/80 bg-white/80 text-ink shadow-sm" : "text-muted")}>
                     {item.label}
                   </Link>
                 );

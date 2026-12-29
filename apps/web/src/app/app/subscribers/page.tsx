@@ -282,14 +282,14 @@ export default function SubscribersPage() {
                 ["Failed attempts (consecutive)", String(s.dunningAttempts)],
                 ["Past due since", s.pastDueAt ? formatDate(s.pastDueAt, true) : "—"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-[12px] border border-subtle bg-[#0e1117] p-3.5">
+                <div key={k} className="rounded-[12px] border border-subtle bg-well p-3.5">
                   <div className="text-[11px] font-semibold tracking-wide text-faint uppercase">{k}</div>
                   <div className="mt-1 text-[13.5px] font-medium text-ink">{v}</div>
                 </div>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-subtle bg-[#0e1117] px-3.5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-subtle bg-well px-3.5 py-3">
               <span className="text-[12px] text-faint">On-chain subscription PDA</span>
               <AddressPill address={s.onchainPubkey} />
             </div>
@@ -310,11 +310,11 @@ export default function SubscribersPage() {
             <div>
               <h3 className="mb-2.5 text-[14px] font-semibold text-ink">Payment history</h3>
               {detail.payments.length === 0 ? (
-                <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-4 text-[13px] text-faint">No payment attempts yet.</div>
+                <div className="rounded-[12px] border border-subtle bg-well p-4 text-[13px] text-faint">No payment attempts yet.</div>
               ) : (
                 <div className="overflow-hidden rounded-[12px] border border-subtle">
                   {detail.payments.map((p) => (
-                    <div key={p.id} className="flex items-start justify-between gap-3 border-b border-subtle/70 bg-[#0e1117] px-3.5 py-3 last:border-b-0">
+                    <div key={p.id} className="flex items-start justify-between gap-3 border-b border-subtle/70 bg-well px-3.5 py-3 last:border-b-0">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <Amount amount={p.amount} token={s.token} />

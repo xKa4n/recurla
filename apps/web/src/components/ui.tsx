@@ -18,24 +18,26 @@ export function LogoMark({ size = 24 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="recurla-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#9945FF" />
-          <stop offset="1" stopColor="#14F195" />
+          <stop stopColor="#38B6FF" />
+          <stop offset="1" stopColor="#14E09A" />
         </linearGradient>
       </defs>
       <path d="M12 2.75a9.25 9.25 0 1 1-8.66 5.94" fill="none" stroke="url(#recurla-grad)" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M2.6 3.4v5.5h5.5" fill="none" stroke="url(#recurla-grad)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 7.6a4.4 4.4 0 1 0 4.4 4.4" fill="none" stroke="#EDF0F7" strokeOpacity="0.92" strokeWidth="2" strokeLinecap="round" />
+      <path d="M12 7.6a4.4 4.4 0 1 0 4.4 4.4" fill="none" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Logo({ href = "/", subtitle }: { href?: string; subtitle?: string }) {
+export function Logo({ href = "/", subtitle, tone = "dark" }: { href?: string; subtitle?: string; tone?: "dark" | "light" }) {
   return (
     <a href={href} className="group inline-flex items-center gap-2">
-      <LogoMark size={subtitle ? 24 : 26} />
+      <LogoMark size={subtitle ? 25 : 27} />
       <span className="flex flex-col leading-none">
-        <span className="text-[18px] font-bold tracking-[-0.045em] text-ink">recurla</span>
-        {subtitle ? <span className="mt-1 font-mono text-[9.5px] font-medium tracking-[0.16em] text-faint uppercase">{subtitle}</span> : null}
+        <span className={cn("text-[18.5px] font-bold tracking-[-0.045em]", tone === "light" ? "text-white [text-shadow:0_1px_8px_rgba(4,56,128,0.35)]" : "text-ink")}>recurla</span>
+        {subtitle ? (
+          <span className={cn("mt-1 font-mono text-[9.5px] font-semibold tracking-[0.16em] uppercase", tone === "light" ? "text-white/75" : "text-faint")}>{subtitle}</span>
+        ) : null}
       </span>
     </a>
   );
@@ -90,7 +92,7 @@ export function CopyButton({ value, label, className }: { value: string; label?:
 
 export function AddressPill({ address, chars = 4, link = true, cluster = PUBLIC_CLUSTER }: { address: string; chars?: number; link?: boolean; cluster?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-[8px] border border-subtle bg-[#0e1117] py-0.5 pr-1 pl-2">
+    <span className="inline-flex items-center gap-1 rounded-[8px] border border-subtle bg-well py-0.5 pr-1 pl-2">
       <span className="mono text-[12.5px] text-ink" title={address}>
         {shortAddress(address, chars)}
       </span>
@@ -130,7 +132,7 @@ export function TxLink({ sig, cluster = PUBLIC_CLUSTER }: { sig: string | null |
 const STATUS_STYLES: Record<string, { cls: string; label: string; dot: string }> = {
   active: { cls: "border-success/30 bg-success/10 text-success", label: "Active", dot: "bg-success" },
   success: { cls: "border-success/30 bg-success/10 text-success", label: "Succeeded", dot: "bg-success" },
-  trialing: { cls: "border-accent/40 bg-accent/15 text-[#c4a1ff]", label: "Trialing", dot: "bg-accent" },
+  trialing: { cls: "border-accent/40 bg-accent/15 text-accent", label: "Trialing", dot: "bg-accent" },
   past_due: { cls: "border-warning/40 bg-warning/10 text-warning", label: "Past due", dot: "bg-warning" },
   failed: { cls: "border-danger/40 bg-danger/10 text-danger", label: "Failed", dot: "bg-danger" },
   pending: { cls: "border-subtle bg-elevated text-muted", label: "Pending", dot: "bg-muted" },
@@ -218,14 +220,14 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
-      <div className={cn("animate-fade-up relative flex max-h-[90vh] w-full flex-col rounded-[16px] border border-subtle2 bg-surface shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]", width)}>
+      <div className="absolute inset-0 bg-[#062a52]/40 backdrop-blur-md" onClick={onClose} />
+      <div className={cn("glass-panel animate-fade-up relative flex max-h-[90vh] w-full flex-col overflow-hidden", width)}>
         <div className="flex items-start justify-between gap-4 border-b border-subtle px-6 py-4.5">
           <div>
             <h2 className="text-[18px] font-semibold text-ink">{title}</h2>
             {description ? <p className="mt-1 text-[13px] text-muted">{description}</p> : null}
           </div>
-          <button onClick={onClose} className="rounded-[10px] p-1.5 text-faint transition-colors hover:bg-elevated hover:text-ink" aria-label="Close">
+          <button onClick={onClose} className="rounded-[10px] p-1.5 text-faint transition-colors hover:bg-white/70 hover:text-ink" aria-label="Close">
             <X size={18} />
           </button>
         </div>
@@ -253,14 +255,14 @@ export function Drawer({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
-      <aside className="animate-fade-up absolute inset-y-0 right-0 flex w-full max-w-[540px] flex-col border-l border-subtle bg-surface shadow-[-30px_0_80px_-30px_rgba(0,0,0,0.9)]">
+      <div className="absolute inset-0 bg-[#062a52]/35 backdrop-blur-sm" onClick={onClose} />
+      <aside className="glass-panel animate-fade-up absolute inset-y-0 right-0 flex w-full max-w-[540px] flex-col !rounded-none !border-y-0 !border-r-0">
         <div className="flex items-start justify-between gap-4 border-b border-subtle px-6 py-4.5">
           <div className="min-w-0">
             <h2 className="truncate text-[18px] font-semibold text-ink">{title}</h2>
             {subtitle ? <div className="mt-1 text-[13px] text-muted">{subtitle}</div> : null}
           </div>
-          <button onClick={onClose} className="rounded-[10px] p-1.5 text-faint transition-colors hover:bg-elevated hover:text-ink" aria-label="Close">
+          <button onClick={onClose} className="rounded-[10px] p-1.5 text-faint transition-colors hover:bg-white/70 hover:text-ink" aria-label="Close">
             <X size={18} />
           </button>
         </div>

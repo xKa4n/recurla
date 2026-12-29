@@ -145,11 +145,10 @@ export default function PortalPage() {
 
   return (
     <div className="relative min-h-screen">
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[380px]" />
       <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5">
-        <Logo />
+        <Logo tone="light" />
         <div className="flex items-center gap-2">
-          <Link href="/docs" className="btn-ghost btn-sm">Docs</Link>
+          <Link href="/docs" className="aero-nav-link text-[13px] font-semibold">Docs</Link>
           {wallet ? (
             <>
               <span className="hidden sm:inline-flex"><AddressPill address={wallet} link={false} /></span>
@@ -219,17 +218,17 @@ export default function PortalPage() {
                       </div>
 
                       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-3.5">
+                        <div className="rounded-[12px] border border-subtle bg-well p-3.5">
                           <div className="text-[11px] font-semibold tracking-wide text-faint uppercase">{isCanceled ? "Access until" : s.status === "trialing" ? "First charge" : "Next payment"}</div>
                           <div className="mt-1 text-[13.5px] font-medium text-ink">{isCanceled ? formatDate(accessUntil) : formatDate(s.nextChargeTs)}</div>
                           <div className="mt-0.5 text-[12px] text-faint">{isCanceled ? (canRevoke ? "period ended" : relativeTime(accessUntil)) : relativeTime(s.nextChargeTs)}</div>
                         </div>
-                        <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-3.5">
+                        <div className="rounded-[12px] border border-subtle bg-well p-3.5">
                           <div className="text-[11px] font-semibold tracking-wide text-faint uppercase">Total paid</div>
                           <div className="mono mt-1 text-[13.5px] font-medium text-ink">{formatAmount(s.totalPaid)} {s.token}</div>
                           <div className="mt-0.5 text-[12px] text-faint">since {formatDate(s.createdAt)}</div>
                         </div>
-                        <div className="rounded-[12px] border border-subtle bg-[#0e1117] p-3.5">
+                        <div className="rounded-[12px] border border-subtle bg-well p-3.5">
                           <div className="text-[11px] font-semibold tracking-wide text-faint uppercase">Subscription account</div>
                           <div className="mt-1.5"><AddressPill address={s.onchainPubkey} /></div>
                         </div>
@@ -278,10 +277,10 @@ export default function PortalPage() {
                       {open ? (
                         <div className="animate-fade-up mt-3 overflow-hidden rounded-[12px] border border-subtle">
                           {s.payments.length === 0 ? (
-                            <div className="bg-[#0e1117] p-4 text-[13px] text-faint">No charges yet.</div>
+                            <div className="bg-well p-4 text-[13px] text-faint">No charges yet.</div>
                           ) : (
                             s.payments.map((p) => (
-                              <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle/70 bg-[#0e1117] px-4 py-3 last:border-b-0">
+                              <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle/70 bg-well px-4 py-3 last:border-b-0">
                                 <div>
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span className="mono text-[14px] font-semibold text-ink">{formatAmount(p.amount)} {s.token}</span>

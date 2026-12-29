@@ -2,7 +2,9 @@
 
 Non-custodial recurring payments in **USDC / USDT** on Solana, with a merchant dashboard, a hosted checkout, a subscriber portal, webhooks, an API and a TypeScript SDK. Built on Solana's **native Subscriptions Delegation Program** — no custom program is deployed.
 
-> **0.99% per successful charge.** No monthly fee, no setup fee. 99.01% of every charge goes straight from the subscriber's wallet to the merchant's wallet; 0.99% goes to the platform fee wallet. Recurla never holds funds.
+ > **0.99% per successful charge.** No monthly fee, no setup fee. 99.01% of every charge goes straight from the subscriber's wallet to the merchant's wallet; 0.99% goes to the platform fee wallet. Recurla never holds funds.
+>
+> **Design:** Frutiger Aero — frosted glass panels, sky-and-meadow light, aqua gel buttons and glossy bubbles.
 
 | | |
 |---|---|

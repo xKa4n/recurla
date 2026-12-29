@@ -55,7 +55,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="animate-fade-up pointer-events-auto flex items-start gap-3 rounded-[14px] border border-subtle bg-elevated px-4 py-3 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.85)]"
+            className="glass-panel animate-fade-up pointer-events-auto flex items-start gap-3 !rounded-[14px] px-4 py-3"
             role="status"
           >
             <span className="mt-0.5 shrink-0">
@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div className="text-sm font-semibold text-ink">{t.title}</div>
               {t.message ? <div className="mt-0.5 text-[13px] break-words text-muted">{t.message}</div> : null}
             </div>
-            <button onClick={() => remove(t.id)} className="shrink-0 rounded-md p-1 text-faint transition-colors hover:bg-surface hover:text-ink" aria-label="Dismiss">
+            <button onClick={() => remove(t.id)} className="shrink-0 rounded-md p-1 text-faint transition-colors hover:bg-white/70 hover:text-ink" aria-label="Dismiss">
               <X size={14} />
             </button>
           </div>
